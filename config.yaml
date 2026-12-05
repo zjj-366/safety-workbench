@@ -1,0 +1,75 @@
+# 安全生产法规标准每日更新工作台 — 全局配置
+# 所有项均可用环境变量覆盖，环境变量名 = 大写前缀，如 SCHEDULER__DAILY_AT
+
+app:
+  name: "安全生产法规标准工作台"
+  host: "0.0.0.0"
+  port: 8000
+  # 访问令牌，留空表示不校验（建议公网部署时设置）
+  access_token: ""
+
+database:
+  # 相对路径基于项目根目录
+  path: "data/app.db"
+
+storage:
+  snapshot_dir: "data/snapshots"
+  export_dir: "data/exports"
+
+fetch:
+  # 单个源单次抓取翻页上限
+  max_pages: 3
+  # 每页条目数
+  page_size: 25
+  # 请求重试次数
+  retries: 3
+  # 请求超时（秒）
+  timeout: 30
+  # 详情页正文抓取上限（每次运行最多抓多少条详情，控制耗时）
+  detail_limit: 40
+  # 是否保存原文快照（证据留存）
+  save_snapshot: true
+  # 源连续失败多少次后自动禁用
+  fail_threshold: 3
+
+scheduler:
+  # 是否启用内置调度器
+  enabled: true
+  # 每日执行时间 HH:MM（本地时区）
+  daily_at: "07:30"
+  # 启动后是否立即抓取一次
+  run_on_startup: true
+  # 启动即抓的延迟秒数（避免拖慢服务启动感知）
+  startup_delay: 20
+  # 轮询间隔秒数
+  poll_interval: 60
+  # 打开页面时自动补抓：距上次抓取超过 N 小时 → 后台静默抓一次（false 关闭）
+  refresh_on_visit: true
+  refresh_stale_hours: 6
+
+static_build:
+  # 每次抓取/分析完成后，自动重建「单文件网页版」离线 HTML（false 则不再自动更新离线版）
+  enabled: true
+  # 输出文件（相对项目根目录）
+  output: "安全生产法规标准工作台_网页版.html"
+  # 无新增/更新时是否也重建（true = 每天刷新一次快照时间）
+  rebuild_always: false
+
+analysis:
+  # 相关性过滤阈值，低于该分数不入库
+  relevance_threshold: 2
+  # 是否在入库后自动分析（规则引擎）
+  auto_analyze: true
+  # 趋势汇总：保留最近多少天
+  trend_keep_days: 180
+
+ai:
+  # 留空则使用本地规则引擎（degraded 模式），功能完整可用
+  # 兼容 OpenAI /chat/completions 格式，可对接通义/文心/DeepSeek/智谱等
+  enabled: true
+  base_url: ""
+  api_key: ""
+  model: ""
+  timeout: 60
+  # 单次运行最多用 AI 分析多少条（控制成本）
+  max_items_per_run: 20
