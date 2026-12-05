@@ -1,0 +1,30 @@
+# systemd 服务单元 —— 安全生产法规标准每日更新工作台
+#
+# 作用：进程崩溃自动拉起、开机自启、日志进 journald。
+# 使用：把本文件复制到 /etc/systemd/system/ 后（或运行 deploy/install_service.sh）：
+#   sudo cp safety-workbench.service /etc/systemd/system/
+#   sudo systemctl daemon-reload
+#   sudo systemctl enable --now safety-workbench
+# 查看日志：journalctl -u safety-workbench -f
+[Unit]
+Description=安全生产法规标准每日更新工作台 (FastAPI)
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+# ↓↓↓ 按实际环境修改：项目目录与 Python 路径（which python3 查看）
+WorkingDirectory=/opt/safety-workbench
+ExecStart=/usr/bin/python3 /opt/safety-workbench/run.py
+# 进程退出 5 秒后自动重启（保活核心）
+Restart=always
+RestartSec=5
+# 日志与资源
+StandardOutput=journal
+StandardError=journal
+# 如需改端口/关闭启动抓取，可用环境变量覆盖：
+# Environment=APP__PORT=8000
+# Environment=SCHEDULER__RUN_ON_STARTUP=true
+
+[Install]
+WantedBy=multi-user.target

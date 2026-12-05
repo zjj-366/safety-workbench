@@ -1,0 +1,936 @@
+<!DOCTYPE html>
+<html data-page-node-id="WSLePAAj4PJxyfBqYxYSuh" lang="zh-CN">
+<head data-page-node-id="yGfzxlVqqUYPq4QPtk3PvA">
+<script data-page-node-id="aLdh79BXorHZ8rWo0M2BCS" src="/page/page_comm/inject.js"></script>
+<meta data-page-node-id="nvoSFNS0319iyRbw7O8Na6" charset="UTF-8">
+<meta data-page-node-id="1FSPsaDjJtnWPjT2H1WCBt" content="width=device-width, initial-scale=1.0, viewport-fit=cover" name="viewport">
+<title data-page-node-id="3KHje8uD9Bloyw92ME7PkG" data-pnid-children="jTioZnoJAwH8TloABz0nAy">安全生产法规标准每日更新工作台</title>
+<style data-page-node-id="2ShCd6rxGYb9VjddGA7pbZ" data-pnid-children="msX68Ff6aKefrHxF2XYvHz">
+:root{
+  --bg:#f4f6f9; --panel:#ffffff; --ink:#1f2733; --muted:#6b7785; --line:#e6eaf0;
+  --brand:#d8392b; --brand-soft:#fdecea; --blue:#2563eb; --blue-soft:#eaf1ff;
+  --ok:#1f9d57; --warn:#e08a00; --danger:#d8392b; --gray:#8a96a3;
+  --shadow:0 1px 3px rgba(16,24,40,.06),0 6px 20px rgba(16,24,40,.06);
+  --r:12px; --sidebar-w:220px;
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;padding:0}
+body{
+  font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;
+  background:var(--bg); color:var(--ink); font-size:14px; line-height:1.55;
+  -webkit-font-smoothing:antialiased;
+}
+a{color:inherit}
+button{font-family:inherit;cursor:pointer}
+input,select,textarea{font-family:inherit;font-size:14px}
+.app{display:flex;min-height:100vh}
+
+/* ---------- 侧边栏（桌面） ---------- */
+.sidebar{
+  width:var(--sidebar-w); flex:0 0 var(--sidebar-w); background:var(--panel);
+  border-right:1px solid var(--line); position:fixed; inset:0 auto 0 0; z-index:40;
+  display:flex; flex-direction:column;
+}
+.sidebar .brand{padding:18px 18px 14px;border-bottom:1px solid var(--line)}
+.sidebar .brand .t{font-weight:800;font-size:15px;letter-spacing:.3px}
+.sidebar .brand .s{color:var(--muted);font-size:11.5px;margin-top:3px}
+.nav{padding:10px 10px; overflow-y:auto; flex:1}
+.nav a{
+  display:flex; align-items:center; gap:10px; padding:10px 12px; border-radius:10px;
+  color:var(--ink); text-decoration:none; font-weight:600; margin-bottom:4px;
+}
+.nav a .ic{width:22px;text-align:center;font-size:16px}
+.nav a.active{background:var(--brand-soft); color:var(--brand)}
+.nav a:hover{background:#f0f2f6}
+.sidebar .foot{padding:12px 16px;border-top:1px solid var(--line);font-size:11px;color:var(--muted)}
+
+/* ---------- 主区 ---------- */
+.main{flex:1; margin-left:var(--sidebar-w); min-width:0; display:flex; flex-direction:column}
+.topbar{
+  position:sticky; top:0; z-index:30; background:rgba(255,255,255,.92); backdrop-filter:blur(8px);
+  border-bottom:1px solid var(--line); padding:12px 18px; display:flex; align-items:center; gap:12px;
+}
+.topbar .ham{display:none;border:none;background:#f0f2f6;border-radius:10px;width:38px;height:38px;font-size:18px}
+.topbar h1{font-size:16px;margin:0;font-weight:800}
+.topbar .spacer{flex:1}
+.topbar .pill{font-size:11.5px;color:var(--muted);background:#f0f2f6;padding:5px 10px;border-radius:999px;white-space:nowrap}
+.topbar .pill b{color:var(--ink)}
+.content{padding:18px; max-width:1180px; width:100%; margin:0 auto}
+
+/* ---------- 卡片/网格 ---------- */
+.grid{display:grid;gap:14px}
+.kpis{grid-template-columns:repeat(auto-fill,minmax(150px,1fr))}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:var(--r);box-shadow:var(--shadow)}
+.kpi{padding:14px 16px}
+.kpi .v{font-size:24px;font-weight:800;line-height:1.1}
+.kpi .l{color:var(--muted);font-size:12px;margin-top:4px}
+.kpi .sub{font-size:11px;color:var(--gray);margin-top:6px}
+.kpi.red .v{color:var(--danger)} .kpi.blue .v{color:var(--blue)} .kpi.green .v{color:var(--ok)} .kpi.warn .v{color:var(--warn)}
+
+.section{margin-top:18px}
+.section h2{font-size:15px;margin:0 0 10px;display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.section h2 .hint{font-size:11.5px;color:var(--muted);font-weight:500}
+
+.two-col{display:grid;grid-template-columns:1.4fr 1fr;gap:14px}
+@media(max-width:880px){.two-col{grid-template-columns:1fr}}
+
+/* ---------- 列表/条目 ---------- */
+.doc{border:1px solid var(--line);border-radius:var(--r);padding:14px 16px;background:var(--panel);margin-bottom:12px;box-shadow:var(--shadow)}
+.doc h3{margin:0 0 8px;font-size:15px;line-height:1.45;cursor:pointer}
+.doc h3:hover{color:var(--brand)}
+.doc .meta{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-bottom:8px}
+.doc .summary{color:#3a4452;font-size:13px;margin:0 0 8px;
+  display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.tags{display:flex;flex-wrap:wrap;gap:6px}
+.tag{font-size:11.5px;background:#eef1f5;color:#4a5563;padding:3px 9px;border-radius:999px}
+.doc .acts{display:flex;gap:8px;margin-top:10px;flex-wrap:wrap}
+.snippet{color:#5b6675;font-size:12.5px;background:#fafbfc;border:1px dashed var(--line);border-radius:8px;padding:8px 10px;margin-top:4px}
+.snippet mark{background:#fff2b8;color:inherit;padding:0 1px;border-radius:2px}
+
+.badge{font-size:11px;font-weight:700;padding:2px 8px;border-radius:6px;white-space:nowrap}
+.b-risk-high{background:var(--brand-soft);color:var(--danger)}
+.b-risk-mid{background:#fff3e0;color:var(--warn)}
+.b-risk-low{background:#e9f7ee;color:var(--ok)}
+.b-type{background:var(--blue-soft);color:var(--blue)}
+.b-status{background:#eef1f5;color:#4a5563}
+.b-chan{background:#f0ecfb;color:#6b46c1}
+.b-region{background:#eafaf3;color:#0f9d8a}
+
+/* ---------- 按钮 ---------- */
+.btn{border:1px solid var(--line);background:#fff;color:var(--ink);padding:7px 13px;border-radius:9px;font-weight:600;font-size:13px;display:inline-flex;align-items:center;gap:6px;white-space:nowrap}
+.btn:hover{background:#f6f8fb}
+.btn.primary{background:var(--brand);border-color:var(--brand);color:#fff}
+.btn.primary:hover{filter:brightness(1.05)}
+.btn.blue{background:var(--blue);border-color:var(--blue);color:#fff}
+.btn.blue:hover{filter:brightness(1.05)}
+.btn.ghost{background:transparent}
+.btn.sm{padding:5px 10px;font-size:12px;border-radius:8px}
+.btn:disabled{opacity:.5;cursor:not-allowed}
+.btn.danger{border-color:#f3c2bd;color:var(--danger);background:#fff}
+.btn.danger:hover{background:var(--brand-soft)}
+.btn.on{background:var(--ok);border-color:var(--ok);color:#fff}
+
+/* ---------- 工具栏/筛选 ---------- */
+.toolbar{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-bottom:14px}
+.toolbar .search{flex:1;min-width:200px;position:relative}
+.toolbar .search input{width:100%;padding:10px 12px 10px 36px;border:1px solid var(--line);border-radius:10px;background:#fff}
+.toolbar .search .si{position:absolute;left:12px;top:50%;transform:translateY(-50%);color:var(--muted)}
+select.field,input.field,textarea.field{width:100%;padding:9px 11px;border:1px solid var(--line);border-radius:9px;background:#fff}
+.filters{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px}
+.filters select{min-width:120px}
+.chip{font-size:12px;padding:5px 11px;border-radius:999px;border:1px solid var(--line);background:#fff;color:var(--muted);cursor:pointer}
+.chip.active{background:var(--brand);border-color:var(--brand);color:#fff}
+
+/* ---------- 抽屉（详情） ---------- */
+.backdrop{position:fixed;inset:0;background:rgba(15,23,38,.45);z-index:50;opacity:0;pointer-events:none;transition:opacity .2s}
+.backdrop.show{opacity:1;pointer-events:auto}
+.drawer{position:fixed;top:0;right:0;height:100%;width:560px;max-width:100%;background:#fff;z-index:60;
+  box-shadow:-8px 0 30px rgba(16,24,40,.18);transform:translateX(100%);transition:transform .25s;display:flex;flex-direction:column}
+.drawer.show{transform:translateX(0)}
+.drawer .dh{padding:16px 18px;border-bottom:1px solid var(--line);display:flex;align-items:flex-start;gap:10px}
+.drawer .dh h3{margin:0;font-size:16px;flex:1}
+.drawer .dh .x{margin-left:auto;border:none;background:#f0f2f6;width:34px;height:34px;border-radius:9px;font-size:18px}
+.drawer .db{padding:18px;overflow-y:auto;flex:1}
+.drawer .acts{display:flex;gap:8px;flex-wrap:wrap;padding:12px 18px;border-top:1px solid var(--line);background:#fafbfc}
+
+.block{margin-bottom:18px}
+.block .bt{font-weight:800;font-size:13px;color:var(--brand);margin:0 0 8px;display:flex;align-items:center;gap:7px}
+.block .bt .dot{width:7px;height:7px;border-radius:50%;background:var(--brand)}
+.block p{margin:0 0 8px}
+.evi{background:#fafbfc;border:1px solid var(--line);border-left:3px solid var(--brand);border-radius:8px;padding:9px 11px;font-size:12.5px;color:#3a4452;margin-bottom:7px}
+.kp{list-style:none;padding:0;margin:0}
+.kp li{padding:7px 11px;background:#fafbfc;border:1px solid var(--line);border-radius:8px;margin-bottom:6px;font-size:13px}
+.kp li b{color:var(--brand)}
+.note{font-size:12px;color:var(--muted);background:#fff8e6;border:1px solid #f4e4b0;border-radius:8px;padding:8px 11px}
+.meta-row{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:12px}
+
+/* ---------- 表格（台账/源） ---------- */
+.table-wrap{overflow-x:auto;border:1px solid var(--line);border-radius:var(--r);background:#fff}
+table{width:100%;border-collapse:collapse;font-size:13px;min-width:640px}
+th,td{padding:10px 12px;text-align:left;border-bottom:1px solid var(--line);vertical-align:top}
+th{background:#f7f9fc;font-weight:700;color:#4a5563;position:sticky;top:0}
+tr:last-child td{border-bottom:none}
+td .mini{display:flex;flex-direction:column;gap:2px}
+.overdue{color:var(--danger);font-weight:700}
+.selmini{padding:4px 6px;border:1px solid var(--line);border-radius:7px;font-size:12.5px;max-width:130px}
+
+/* ---------- 图表 ---------- */
+.chart{width:100%}
+.chart svg{width:100%;height:auto;display:block}
+.legend{display:flex;gap:12px;flex-wrap:wrap;font-size:11.5px;color:var(--muted);margin-top:6px}
+.legend i{display:inline-block;width:9px;height:9px;border-radius:2px;margin-right:4px}
+
+/* ---------- 源卡片 ---------- */
+.src{border:1px solid var(--line);border-radius:var(--r);padding:14px 16px;background:#fff;margin-bottom:12px}
+.src .hd{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.src .hd h3{margin:0;font-size:14.5px;flex:1;min-width:160px}
+.src .stat{font-size:12px;color:var(--muted);margin-top:8px;display:flex;flex-wrap:wrap;gap:10px}
+.src .run{font-size:11.5px;color:#3a4452;background:#fafbfc;border:1px solid var(--line);border-radius:8px;padding:8px 10px;margin-top:8px}
+.src .acts{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+.toggle{position:relative;width:42px;height:24px;background:#cfd6df;border-radius:999px;transition:.2s;cursor:pointer;border:none;flex:0 0 auto}
+.toggle.on{background:var(--ok)}
+.toggle::after{content:"";position:absolute;top:3px;left:3px;width:18px;height:18px;background:#fff;border-radius:50%;transition:.2s}
+.toggle.on::after{left:21px}
+
+/* ---------- 底栏（手机） ---------- */
+.bottomnav{display:none}
+
+/* ---------- 移动端 ---------- */
+@media(max-width:880px){
+  .sidebar{transform:translateX(-100%);transition:transform .25s;width:240px;flex-basis:240px;box-shadow:8px 0 30px rgba(16,24,40,.18)}
+  .sidebar.open{transform:translateX(0)}
+  .main{margin-left:0}
+  .topbar .ham{display:inline-flex;align-items:center;justify-content:center}
+  .topbar h1{font-size:15px}
+  .content{padding:14px 12px}
+  .bottomnav{display:flex;position:fixed;bottom:0;left:0;right:0;z-index:45;background:#fff;border-top:1px solid var(--line);
+    padding:6px 4px calc(6px + env(safe-area-inset-bottom));justify-content:space-around}
+  .bottomnav a{flex:1;text-align:center;color:var(--muted);text-decoration:none;font-size:11px;padding:4px 2px;border-radius:10px}
+  .bottomnav a .ic{display:block;font-size:19px;margin-bottom:2px}
+  .bottomnav a.active{color:var(--brand)}
+  .content{padding-bottom:78px}
+  .topbar .pill{display:none}
+  .drawer{width:100%}
+  .two-col{gap:12px}
+}
+
+/* ---------- 杂项 ---------- */
+.empty{text-align:center;color:var(--muted);padding:40px 10px}
+.pager{display:flex;justify-content:center;gap:10px;align-items:center;margin-top:16px;flex-wrap:wrap}
+.toast{position:fixed;left:50%;bottom:30px;transform:translateX(-50%) translateY(20px);background:#1f2733;color:#fff;
+  padding:10px 18px;border-radius:10px;font-size:13px;z-index:90;opacity:0;transition:.25s;pointer-events:none;max-width:90vw}
+.toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+.bar{height:9px;border-radius:6px;background:var(--blue);display:inline-block}
+.bar.r-high{background:var(--danger)} .bar.r-mid{background:var(--warn)} .bar.r-low{background:var(--ok)}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.row.between{justify-content:space-between}
+.scrollx{overflow-x:auto}
+hr.sep{border:none;border-top:1px solid var(--line);margin:14px 0}
+.loading{color:var(--muted);font-size:13px;padding:8px 2px}
+.muted{color:var(--muted)}
+.small{font-size:12px}
+.link{color:var(--blue);cursor:pointer;text-decoration:underline}
+.fade{animation:fade .25s} @keyframes fade{from{opacity:0;transform:translateY(4px)}to{opacity:1}}
+</style>
+</head>
+<body data-page-node-id="H2PR1Drcoi253DWLCKOkkA">
+<div data-page-node-id="tihfz7CTJ5v1Qawz6PtXHw" class="app">
+  <!--pnid:YLnfexveXFcs2d80XfLIGz--><!-- 侧边栏 -->
+  <aside data-page-node-id="2sYjZ0MlHA5GykO0V4bTSk" class="sidebar" id="sidebar">
+    <div data-page-node-id="1otl3HGMX5mE37V4zOKR8r" class="brand">
+      <div data-page-node-id="NXv92Nh1G7Py4cWuVIc2Mr" class="t"><!--pnid:XApRVnEpApRyzIqoiy0cwO-->🛡️ 安全生产工作台</div>
+      <div data-page-node-id="htTxGlweXT9YuCDDSYTmri" class="s"><!--pnid:BhKZh2A7wNSd69ACIeTqCt-->法规·标准·规范 每日更新</div>
+    </div>
+    <nav data-page-node-id="zd3koez1lQeyHERAVqi9Q6" class="nav" id="nav">
+      <a data-page-node-id="LqiWYZ3lOUrTPfxUZ2SLjJ" data-view="dashboard"><span data-page-node-id="gZiQbyngPoOaMIIcife89x" class="ic"><!--pnid:DggM9D83gps5ziodoQ2Yc2-->📊</span><!--pnid:ijcUY6DAEPVBKihny2Vq7Y-->每日更新</a>
+      <a data-page-node-id="IO8J7Ce69vm5H3naQYPOW7" data-view="docs"><span data-page-node-id="wzlu7O1VttAkbL3RVjWf1x" class="ic"><!--pnid:nRGPrdxN44KgF0gz7bHsUS-->📚</span><!--pnid:cu0SnVritX3pE2OadYElKS-->知识库检索</a>
+      <a data-page-node-id="qnhpR3e3Go9QCjTdATQUMy" data-view="laws"><span data-page-node-id="YoToXyqX5vadUY6pNowzji" class="ic"><!--pnid:ZBxytfw8WmQiFa85QB6ukc-->⚖️</span><!--pnid:Xg2Z7ZKPy8RZQZkK4FJlyU-->法律库</a>
+      <a data-page-node-id="6hY6TxnSatILkFXgxhTjZo" data-view="standards"><span data-page-node-id="4FGhA013ntrX9fvGU8lZPg" class="ic"><!--pnid:Uo54taMq5EFcwAxsLZd9eT-->📐</span><!--pnid:MCOhcGTkCoW6KyD8mObayb-->标准库</a>
+      <a data-page-node-id="ALBd3JChlQzhtOrsol12TK" data-view="topics"><span data-page-node-id="iiN2mV17nWhv0c0ZISwhTK" class="ic"><!--pnid:vLagLxmkFqXzKmNRI0XlGj-->🎯</span><!--pnid:Q57BzVndDfKMoUs4L7b5YH-->专题提取</a>
+      <a data-page-node-id="QxdajJJDP5evFHSbzXGv7s" data-view="trends"><span data-page-node-id="biq6EmWuo37CXogwi6Fm4V" class="ic"><!--pnid:ro6mv4IUeF2dxym9jPdiYf-->📈</span><!--pnid:0o2UlIzRJNCSTnmR2teWir-->趋势分析</a>
+      <a data-page-node-id="rl5srcPD4A4Oq2F7Ja7WvA" data-view="ledger"><span data-page-node-id="UjAZedw1ezO0ruUanmIvQG" class="ic"><!--pnid:U17wiItpp4vI3oyKlEEImW-->🗂️</span><!--pnid:Lpchh5sZYytPqderILt0kB-->合规台账</a>
+      <a data-page-node-id="3xNCa1vQOaoJE1dYHd93zm" data-view="sources"><span data-page-node-id="bqzb6RUwiLEX1qQkFSf0xN" class="ic"><!--pnid:Dvm4rizmzYJuM4Gh5Ig4v4-->⚙️</span><!--pnid:2oy5PeKcXQJHM6T0Z9xaAB-->源与抓取</a>
+    </nav>
+    <div data-page-node-id="aRCDP7bxuXVVHbIuhbhc06" class="foot" id="sideFoot"><!--pnid:EoBEMVP0zdPKxpC3ChWcZW-->本地规则引擎 · 数据每日自动更新</div>
+  </aside>
+
+  <!--pnid:oWVEEBnyW2igaCvP4OM1dj--><!-- 主区 -->
+  <div data-page-node-id="VMRtFWwPetG1WvV6vG1x9h" class="main">
+    <header data-page-node-id="6fiZ3rJRufY8RXjBvoAE5X" class="topbar">
+      <button data-page-node-id="bekkwZdyvwf6hzFC8kztDG" aria-label="菜单" class="ham" id="ham"><!--pnid:qyvds35sJnM62eARjHH3mA-->☰</button>
+      <h1 data-page-node-id="Yu0zvnvTjYRxb7DWR6rdMQ" id="viewTitle"><!--pnid:ruj6WgbXbfG1GhuPGCEBPB-->每日更新</h1>
+      <div data-page-node-id="zUB2q8NoNMEGFhFgnf07Lo" class="spacer"></div>
+      <span data-page-node-id="axOG0LTlbF1c6TQSXvwsFo" class="pill" id="fetchPill"><!--pnid:CdLos7Jrn75EZO9xS9vUwp-->抓取：加载中…</span>
+      <button data-page-node-id="XkdHO9Xh3GIweN9uHT9yTc" class="btn sm primary" onclick="fetchNow()" style="margin-left:8px; white-space:nowrap"><!--pnid:rABcwwAtWGhixUaBAGQmxh-->⬇ 立即更新</button>
+    </header>
+    <main data-page-node-id="NIndSMYFv42CKrhLCqnSN1" class="content" id="view"></main>
+  </div>
+
+  <!--pnid:QWnuAiC2K8O8936cIURDR6--><!-- 手机底栏 -->
+  <nav data-page-node-id="IYP89LwMImdHa7tjDEKJ5d" class="bottomnav" id="bottomnav">
+    <a data-page-node-id="H1F1yso7pcDoFBU9kstwYV" data-view="dashboard"><span data-page-node-id="UOm5sVD5GhZKv2hBQLBdb6" class="ic"><!--pnid:1C7KStvUhCXwptlXNmFV1J-->📊</span><!--pnid:a3AfvWrGRPbhbpU7RWbh0N-->更新</a>
+    <a data-page-node-id="8DGdA3OsYGu4T2f09sjdzw" data-view="docs"><span data-page-node-id="3yuMmsO7vtpBeIPxpMN7iE" class="ic"><!--pnid:XrG4D0K5pM69ZMYV8tRRy1-->📚</span><!--pnid:qfWjwh9VuQp5Fq836EJCdo-->知识库</a>
+    <a data-page-node-id="e84U04SQ8gkc5rYQStVWHj" data-view="topics"><span data-page-node-id="sMGgvlXVIyUJPFsywh77VC" class="ic"><!--pnid:9DFsZmhao80ZMmEh5RX2zy-->🎯</span><!--pnid:JzEMwNEsIRkZTSlTjiBgDA-->专题</a>
+    <a data-page-node-id="lbBSpYzwyKUgI32cwX2ygF" data-view="trends"><span data-page-node-id="6dFti8OxZBiPCCxyD6JkVv" class="ic"><!--pnid:MIOftvVUqMFYpQ8zJ0yoY8-->📈</span><!--pnid:vUcIUdc7P1cOSJO3NTSfZz-->趋势</a>
+    <a data-page-node-id="e5uh2HZ1GwrUz8gevyByGB" data-view="ledger"><span data-page-node-id="Sy5VfEABAroiwQekbkzFL0" class="ic"><!--pnid:KWqy1bJfo15uTK1POtRxhe-->🗂️</span><!--pnid:8eUpfprNcg76rwYLfmikt5-->台账</a>
+    <a data-page-node-id="M5cdouqQVEbvWkSZI4A2Al" data-view="sources"><span data-page-node-id="S08q9ZLxBimovHJ2V9vNxo" class="ic"><!--pnid:tsJijZvLBK3zzibRGzF6Ti-->⚙️</span><!--pnid:FkFHl0sYKl9Sht16YcI4Wm-->源</a>
+  </nav>
+</div>
+
+<div data-page-node-id="BBYn0gywFnDKGW9viqNTBw" class="backdrop" id="backdrop"></div>
+<div data-page-node-id="6uiWlj3X7c3nzYNc46kg8n" class="drawer" id="drawer"><div data-page-node-id="zO0vlTu7DMoYArs5VTsuUG" class="dh"><h3 data-page-node-id="17Tg5dOGuqp9UZzwukaSiE" id="drawerTitle"><!--pnid:GSJovXduUu0i3BVNNEtuXL-->详情</h3><button data-page-node-id="ymgBNmf8RzjqRW4B5cFb1C" class="x" id="drawerX"><!--pnid:S4Kh8EHe7Fkmr60YtEF5Yq-->✕</button></div><div data-page-node-id="T6dmkjb4LNoihrrNG4kIJw" class="db" id="drawerBody"></div><div data-page-node-id="2OdD9waoJISZODkXnKVhGf" class="acts" id="drawerActs"></div></div>
+<div data-page-node-id="8ZCjZiPnZODeXyJczjbQr9" class="toast" id="toast"></div>
+
+<script data-page-node-id="mAQeZu3ERASInv9HL4jkpe" data-pnid-children="b3CXxc1ZOp4MIHQ7P9KQ39">
+"use strict";
+/* ============ 通用工具 ============ */
+const $=(s,r=document)=>r.querySelector(s); const $$=(s,r=document)=>[...r.querySelectorAll(s)];
+const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const fmtDate=v=>{if(!v)return"—";return String(v).slice(0,10);};
+function toast(msg){const t=$("#toast");t.textContent=msg;t.classList.add("show");clearTimeout(t._t);t._t=setTimeout(()=>t.classList.remove("show"),2600);}
+async function api(path,opts){const r=await fetch(path,opts);const ct=r.headers.get("content-type")||"";
+  if(!r.ok){let m="";try{m=(ct.includes("application/json"))?JSON.stringify(await r.json()):await r.text();}catch(e){m=r.statusText;}
+    throw new Error((m||("请求失败 "+r.status)).slice(0,200));}
+  if(ct.includes("application/json"))return r.json();
+  return r.blob();}
+function riskClass(r){return r==="高"?"b-risk-high":r==="中"?"b-risk-mid":"b-risk-low";}
+/* 文档类型 → 中文名（图表与徽章统一口径） */
+const TYPE_NAME={notice:"通知公告",gb_t:"国家标准",draft:"征求意见稿",rule:"部门规章",law:"法律法规",gb:"国家标准",hb:"行业标准",std:"标准",standard:"标准"};
+function dl(blob,name){const u=URL.createObjectURL(blob);const a=document.createElement("a");a.href=u;a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(u),4000);}
+
+/* ============ 视图路由 ============ */
+const TITLES={dashboard:"每日更新",docs:"知识库检索",laws:"法律库",standards:"标准库",topics:"专题提取",trends:"趋势分析",ledger:"合规台账",sources:"源与抓取"};
+let curView="dashboard", loadToken=0;
+function go(view){curView=view;$$("#nav a,#bottomnav a").forEach(a=>a.classList.toggle("active",a.dataset.view===view));
+  $("#viewTitle").textContent=TITLES[view]||""; $("#sidebar").classList.remove("open"); $("#backdrop").classList.remove("show");
+  location.hash="#"+view; render();}
+
+/* ============ 抽屉 ============ */
+function openDrawer(title,bodyHtml,actsHtml){$("#drawerTitle").innerHTML=title;$("#drawerBody").innerHTML=bodyHtml;$("#drawerActs").innerHTML=actsHtml||"";
+  $("#drawer").classList.add("show");$("#backdrop").classList.add("show");}
+function closeDrawer(){$("#drawer").classList.remove("show");$("#drawer").classList.remove("show");$("#backdrop").classList.remove("show");}
+
+$("#ham").onclick=()=>{$("#sidebar").classList.toggle("open");$("#backdrop").classList.toggle("show",$("#sidebar").classList.contains("open"));};
+$("#backdrop").onclick=()=>{$("#sidebar").classList.remove("open");$("#backdrop").classList.remove("show");closeDrawer();};
+$("#drawerX").onclick=closeDrawer;
+$$("#nav a,#bottomnav a").forEach(a=>a.onclick=()=>go(a.dataset.view));
+
+/* ============ SVG 柱状图 ============ */
+function barChart(items,opt={}){
+  // items: [{label,value,cls?}]  opt:{height}
+  const W=560,H=opt.height||200,pad=28,max=Math.max(1,...items.map(d=>d.value));
+  const bw=Math.max(6,(W-pad*2)/items.length-6);
+  const gap=(W-pad*2)/items.length;
+  let s=`<svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" role="img">`;
+  // 网格线
+  for(let i=0;i<=4;i++){const y=pad+(H-pad*2)*i/4;const v=Math.round(max*(1-i/4));
+    s+=`<line x1="${pad}" y1="${y}" x2="${W-pad}" y2="${y}" stroke="#eef1f5"/><text x="${W-pad+2}" y="${y+3}" font-size="9" fill="#aab">${v}</text>`;}
+  items.forEach((d,i)=>{const x=pad+gap*i+gap/2-bw/2;const h=(H-pad*2)*d.value/max;const y=H-pad-h;
+    const c=d.cls==="r-high"?"#d8392b":d.cls==="r-mid"?"#e08a00":d.cls==="r-low"?"#1f9d57":"#2563eb";
+    s+=`<rect x="${x.toFixed(1)}" y="${y.toFixed(1)}" width="${bw.toFixed(1)}" height="${h.toFixed(1)}" rx="2" fill="${c}"/>`;
+    const lab=esc(String(d.label).slice(0,6));
+    s+=`<text x="${(x+bw/2).toFixed(1)}" y="${(y-4).toFixed(1)}" font-size="9" fill="#667" text-anchor="middle">${esc(d.value)}</text>`;
+    if(items.length<=16||i%Math.ceil(items.length/14)===0)
+      s+=`<text x="${(x+bw/2).toFixed(1)}" y="${H-pad+12}" font-size="8.5" fill="#889" text-anchor="middle">${lab}</text>`;});
+  return s+`</svg>`;
+}
+
+/* ============ 视图：每日更新（看板） ============ */
+async function renderDashboard(){
+  const box=$("#view"); box.innerHTML=`<div class="loading">加载概览…</div>`;
+  const o=await api("/api/stats/overview");
+  const d=o.documents,lg=o.ledger;
+  const kpi=(v,l,sub,cls,act)=>`<div class="card kpi ${cls||""}"${act?` style="cursor:pointer" title="点击查看明细" onclick="${act}"`:""}><div class="v">${v}</div><div class="l">${l}</div>${sub?`<div class="sub">${sub}</div>`:""}</div>`;
+  const series=o.daily_series||[];
+  const bc=o.by_category||{};
+  const catCard=(lib,ic,title,desc,n)=>`<div class="card" style="cursor:pointer;padding:16px" title="点击进入" onclick="openLib('${lib}')">
+      <div style="display:flex;align-items:center;gap:12px">
+        <span style="font-size:26px">${ic}</span>
+        <div><div style="font-weight:800;font-size:17px">${title}</div>
+          <div class="muted small">${desc}</div></div>
+        <div style="margin-left:auto;font-size:26px;font-weight:800;color:var(--brand)">${n??0}</div>
+      </div></div>`;
+  const seriesBars=series.map(x=>({label:x.date.slice(5),value:x.count}));
+  const byRisk=o.by_risk||{};
+  const riskBars=["高","中","低"].filter(r=>byRisk[r]!=null).map(r=>({label:r+"风险",value:byRisk[r],cls:r==="高"?"r-high":r==="中"?"r-mid":"r-low"}));
+  const byType=o.by_type||{};
+  const typeBars=Object.entries(byType).map(([k,v])=>({label:TYPE_NAME[k]||k,value:v}));
+  const themeTags=(o.top_themes||[]).map(t=>`<span class="tag">${esc(t.theme)} · ${t.count}</span>`).join("")||`<span class="muted">暂无</span>`;
+  const srcRows=(o.sources||[]).map(s=>{
+    const bad=(!s.enabled)||s.last_status==="fail";
+    return `<div class="src"><div class="hd"><h3 style="font-size:13.5px">${esc(s.name)}</h3>
+      ${bad?'<span class="badge b-risk-high">异常</span>':s.enabled?'<span class="badge b-risk-low">正常</span>':'<span class="badge b-status">已停用</span>'}</div>
+      <div class="stat"><span>最后抓取：${fmtDate(s.last_run_at)||"未运行"}</span><span>失败计数：${s.fail_count}</span></div></div>`;}).join("");
+
+  box.innerHTML=`<div class="grid kpis fade">
+    ${kpi(d.total,"法规标准总量","已入库","","openKpi('total')")}
+    ${kpi(d.today_new,"今日新增","发布日",d.today_new>0?"blue":"","openKpi('today')")}
+    ${kpi(d.week_new,"近7日新增","发布日",d.week_new>0?"blue":"","openKpi('week')")}
+    ${kpi(d.high_risk,"高风险","需重点关注","red","openKpi('high')")}
+    ${kpi(d.drafts,"征求意见","待反馈","warn","openKpi('draft')")}
+    ${kpi(lg.overdue||0,"台账超期","待处置","red","openKpi('overdue')")}
+  </div>
+
+  <div class="section"><h2>🗃️ 分类知识库 <span class="hint">法规 / 标准分库浏览，点击进入</span></h2>
+    <div class="two-col">
+      ${catCard("law","⚖️","法律库","法律、行政法规、部门规章、规范性文件与通知",bc.law)}
+      ${catCard("standard","📐","标准库","国家标准 GB / GB-T、行业标准 AQ 等",bc.standard)}
+    </div>
+  </div>
+
+  <div class="section"><h2>📊 概览分析</h2>
+    <div class="two-col">
+      <div class="card" style="padding:16px"><div class="bt" style="font-weight:700;color:var(--ink);margin-bottom:4px">近 14 日每日新增</div>
+        <div class="chart">${barChart(seriesBars,{height:200})}</div></div>
+      <div class="card" style="padding:16px"><div class="bt" style="font-weight:700;color:var(--ink);margin-bottom:4px">风险分布</div>
+        <div class="chart">${barChart(riskBars,{height:120})}</div></div>
+    </div>
+  </div>
+
+  <div class="section"><h2>📚 文档类型分布 <span class="hint">点击进入「知识库检索」可按类型筛选</span></h2>
+    <div class="card" style="padding:16px"><div class="chart">${barChart(typeBars,{height:150})}</div></div>
+  </div>
+
+  <div class="section"><h2>🔥 热门主题</h2><div class="tags" style="margin-top:6px">${themeTags}</div></div>
+
+  <div class="section"><h2>🗂️ 合规台账概览</h2>
+    <div class="grid kpis">
+      ${kpi(lg.total,"台账条目","","","go('ledger')")}
+      ${kpi(lg.pending_assess,"待判定","适用性","warn","openKpi('assess')")}
+      ${kpi(lg.overdue,"超期未完成","","red","openKpi('overdue')")}
+    </div>
+    <div class="row" style="margin-top:12px"><button class="btn blue" onclick="go('ledger')">前往合规台账 →</button>
+      <a class="btn" href="/api/export/ledger.xlsx">⬇ 导出台账 Excel</a></div>
+  </div>
+
+  <div class="section"><h2>⚙️ 数据源健康度</h2><div class="grid" style="grid-template-columns:repeat(auto-fill,minmax(260px,1fr))">${srcRows}</div></div>
+
+  <div class="section"><h2>🤖 分析引擎</h2><div class="card" style="padding:14px 16px">
+    <div class="row between"><div>
+      <div>当前模式：<b>${esc(o.analysis.mode==="ai"?"AI 增强":"本地规则引擎")}</b></div>
+      <div class="small muted">${o.analysis.ai_available?"已配置 AI 接口，高风险/重点文档由 AI 辅助解读并回退规则":"未配置 AI，使用内置规则引擎（完整可用）"}</div>
+    </div>
+    <button class="btn sm" onclick="runAnalysis()">↻ 批量分析待处理</button></div>
+    <div class="small muted" style="margin-top:8px">数据更新：${fmtDate(o.fetch.last_fetch_at)||"—"}（状态：${esc(o.fetch.last_fetch_status||"—")}）· 服务器时间 ${esc(o.fetch.server_time||"—")}</div>
+  </div></div>`;
+  refreshFetchPill(o);
+}
+async function runAnalysis(){try{const r=await api("/api/analysis/run",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({limit:500})});
+  toast(`已分析 ${r.analyzed??0} 条，跳过 ${r.skipped??0} 条`);}catch(e){toast("分析失败："+e.message);}}
+
+/* ============ 视图：法规库检索 ============ */
+const docState={q:"",doc_type:"",status:"",risk:"",theme:"",source:"",sort:"pub_date",page:1,page_size:20,key:null,days:"",lib:""};
+function openLib(lib){ if(lib==="law")go("laws"); else if(lib==="standard")go("standards"); else go("docs"); }
+/* KPI 卡片点击 → 跳到对应筛选的明细列表 */
+function openKpi(kind){
+  Object.assign(docState,{q:"",doc_type:"",status:"",risk:"",source:"",days:"",page:1,lib:""});
+  if(kind==="today")docState.days=0;                 // 发布日=今天
+  else if(kind==="week")docState.days=7;             // 近7日
+  else if(kind==="high")docState.risk="高";
+  else if(kind==="draft")docState.status="征求意见";
+  else if(kind==="assess"){Object.assign(ledgerState,{assessment:"待判定",progress:"",risk:"",overdue:false,page:1});go("ledger");return;}
+  else if(kind==="overdue"){Object.assign(ledgerState,{assessment:"",progress:"",risk:"",overdue:true,page:1});go("ledger");return;}
+  go("docs");
+}
+async function renderDocs(){
+  const box=$("#view");
+  const f=await api("/api/documents/filters").catch(()=>({doc_types:[],statuses:[],sources:[]}));
+  const cat=await api("/api/stats/overview").then(o=>o.by_category||{}).catch(()=>({}));
+  // 视图 → 库別：全部 / 法律库 / 标准库
+  docState.lib=curView==="laws"?"law":curView==="standards"?"standard":"";
+  docState.page=1;
+  const lib=docState.lib;
+  const seg=`<div class="seg" style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px">
+      <span class="chip ${lib===""?"active":""}" onclick="go('docs')">全部 ${cat.standard!=null?(cat.standard+cat.law):""}</span>
+      <span class="chip ${lib==="law"?"active":""}" onclick="go('laws')">⚖️ 法律库 ${cat.law??""}</span>
+      <span class="chip ${lib==="standard"?"active":""}" onclick="go('standards')">📐 标准库 ${cat.standard??""}</span>
+    </div>`;
+  const opt=(arr,ph)=>`<option value="">${ph}</option>`+arr.map(v=>`<option value="${esc(v)}" ${docState[curKey(v)]===v?"selected":""}>${esc(v)}</option>`).join("");
+  function curKey(v){return v;}
+  const tmap={};f.doc_types.forEach(v=>{const n=TYPE_NAME[v]||v;(tmap[n]=tmap[n]||[]).push(v);});
+  const typeOpts=Object.entries(tmap).map(([n,vs])=>{const val=vs.join(",");
+    return `<option value="${esc(val)}" ${docState.doc_type===val?"selected":""}>${esc(n)}</option>`;}).join("");
+  const statusOpts=f.statuses.map(v=>`<option value="${esc(v)}" ${docState.status===v?"selected":""}>${esc(v)}</option>`).join("");
+  const srcOpts=(f.sources||[]).map(s=>`<option value="${esc(s.key)}" ${docState.source===s.key?"selected":""}>${esc(s.name)}</option>`).join("");
+  const riskOpts=["高","中","低"].map(v=>`<option value="${v}" ${docState.risk===v?"selected":""}>${v}风险</option>`).join("");
+  const sortOpts=[["pub_date","发布日期"],["risk","风险优先"],["fetched_at","抓取时间"]].map(([v,t])=>`<option value="${v}" ${docState.sort===v?"selected":""}>${t}</option>`).join("");
+
+  box.innerHTML=`${seg}
+  <div class="toolbar fade">
+    <div class="search"><span class="si">🔍</span>
+      <input id="docSearch" placeholder="全文检索：标题 / 文号 / 正文关键词…" value="${esc(docState.q)}"></div>
+    <select class="field" id="docSort" style="width:auto">${sortOpts}</select>
+  </div>
+  <div class="filters">
+    <select class="field" id="fType" style="width:auto">${typeOpts}</select>
+    <select class="field" id="fStatus" style="width:auto"><option value="">全部状态</option>${statusOpts}</select>
+    <select class="field" id="fRisk" style="width:auto"><option value="">全部风险</option>${riskOpts}</select>
+    <select class="field" id="fSrc" style="width:auto"><option value="">全部来源</option>${srcOpts}</select>
+    <button class="btn" id="docReset">重置</button>
+    <a class="btn" href="/api/export/documents.xlsx${lib?`?category=${lib}`:""}">⬇ 导出${lib==="law"?"法律库":lib==="standard"?"标准库":""}清单</a>
+  </div>
+  <div id="docList"><div class="loading">加载中…</div></div>`;
+
+  $("#docSearch").oninput=debounce(e=>{docState.q=e.target.value;docState.page=1;fetchDocs();},350);
+  $("#docSort").onchange=e=>{docState.sort=e.target.value;docState.page=1;fetchDocs();};
+  $("#fType").onchange=e=>{docState.doc_type=e.target.value;docState.page=1;fetchDocs();};
+  $("#fStatus").onchange=e=>{docState.status=e.target.value;docState.page=1;fetchDocs();};
+  $("#fRisk").onchange=e=>{docState.risk=e.target.value;docState.page=1;fetchDocs();};
+  $("#fSrc").onchange=e=>{docState.source=e.target.value;docState.page=1;fetchDocs();};
+  $("#docReset").onclick=()=>{Object.assign(docState,{q:"",doc_type:"",status:"",risk:"",theme:"",source:"",page:1});renderDocs();};
+  fetchDocs();
+}
+async function fetchDocs(){
+  const box=$("#docList"); if(!box)return; box.innerHTML=`<div class="loading">加载中…</div>`;
+  const tok=++loadToken;
+  let url,q=docState.q.trim();
+  if(q){url=`/api/documents/search?q=${enc(q)}&page=${docState.page}&page_size=${docState.page_size}`;
+    if(docState.doc_type)url+="&doc_type="+enc(docState.doc_type);
+    if(docState.risk)url+="&risk="+enc(docState.risk);
+    if(docState.status)url+="&status="+enc(docState.status);
+    if(docState.days!=="")url+="&days="+docState.days;
+    if(docState.lib)url+="&category="+docState.lib;}
+  else{url=`/api/documents?page=${docState.page}&page_size=${docState.page_size}&sort=${docState.sort}`;
+    if(docState.doc_type)url+="&doc_type="+enc(docState.doc_type);
+    if(docState.status)url+="&status="+enc(docState.status);
+    if(docState.risk)url+="&risk="+enc(docState.risk);
+    if(docState.source)url+="&source_key="+enc(docState.source);
+    if(docState.days!=="")url+="&days="+docState.days;
+    if(docState.lib)url+="&category="+docState.lib;}
+  let data; try{data=await api(url);}catch(e){box.innerHTML=`<div class="empty">加载失败：${esc(e.message)}</div>`;return;}
+  if(tok!==loadToken)return;
+  const items=data.items||[];
+  if(!items.length){box.innerHTML=`<div class="empty">没有匹配的文档。试试调整关键词或筛选条件。</div>`;return;}
+  box.innerHTML=items.map(it=>docCard(it)).join("")+pagerHtml(data);
+  bindPager(data);
+}
+function docCard(it){
+  const tags=(it.themes||[]).slice(0,5).map(t=>`<span class="tag">${esc(t)}</span>`).join("");
+  const snip=it.snippet?`<div class="snippet">${esc(it.snippet)}</div>`:(it.summary?`<p class="summary">${esc(it.summary)}</p>`:"");
+  const star=it.is_favorite?"⭐":"☆";
+  return `<div class="doc fade">
+    <h3 onclick="openDoc(${it.id})">${esc(it.title)}</h3>
+    <div class="meta">
+      <span class="badge b-type">${esc(TYPE_NAME[it.doc_type]||it.doc_type)}</span>
+      ${it.status?`<span class="badge b-status">${esc(it.status)}</span>`:""}
+      ${it.risk_level?`<span class="badge ${riskClass(it.risk_level)}">${it.risk_level}风险</span>`:""}
+      ${it.doc_no?`<span class="badge b-chan">${esc(it.doc_no)}</span>`:""}
+      <span class="muted small">${esc(it.issuer||"")} · ${fmtDate(it.pub_date)}</span>
+    </div>
+    ${snip}
+    ${tags?`<div class="tags" style="margin-top:6px">${tags}</div>`:""}
+    <div class="acts">
+      <button class="btn sm" onclick="openDoc(${it.id})">查看解读</button>
+      <button class="btn sm" id="fav${it.id}" onclick="toggleFav(${it.id})">${star} 收藏</button>
+      <button class="btn sm blue" onclick="addToLedger(${it.id})">+ 入台账</button>
+      <button class="btn sm" onclick="reanalyze(${it.id})">↻ 重分析</button>
+    </div>
+  </div>`;
+}
+function pagerHtml(d){const p=[];if(d.page>1)p.push(`<button class="btn sm" data-p="${d.page-1}">← 上一页</button>`);
+  p.push(`<span class="muted small">第 ${d.page} / ${d.pages} 页 · 共 ${d.total} 条</span>`);
+  if(d.page<d.pages)p.push(`<button class="btn sm" data-p="${d.page+1}">下一页 →</button>`);return `<div class="pager">${p.join("")}</div>`;}
+function bindPager(d){$$("#docList [data-p]").forEach(b=>b.onclick=()=>{docState.page=+b.dataset.p;fetchDocs();window.scrollTo({top:0,behavior:"smooth"});});}
+
+async function toggleFav(id){try{const r=await api(`/api/documents/${id}/favorite`,{method:"POST"});
+  const b=$("#fav"+id);if(b)b.textContent=(r.is_favorite?"⭐":"☆")+" 收藏";toast(r.is_favorite?"已收藏":"已取消收藏");}catch(e){toast("失败："+e.message);}}
+async function reanalyze(id){try{toast("正在重新分析…");const r=await api(`/api/documents/${id}/reanalyze?force_ai=`,{method:"POST"});toast("分析完成："+esc(r.engine||"rule"));}catch(e){toast("失败："+e.message);}}
+
+async function openDoc(id){
+  let d; try{d=await api(`/api/documents/${id}`);}catch(e){toast("加载失败："+e.message);return;}
+  const m=d.meta||{};
+  const metaHtml=`<div class="meta-row">
+    <span class="badge b-type">${esc(TYPE_NAME[d.doc_type]||d.doc_type)}</span>
+    ${d.status?`<span class="badge b-status">${esc(d.status)}</span>`:""}
+    ${d.risk_level?`<span class="badge ${riskClass(d.risk_level)}">${d.risk_level}风险</span>`:""}
+    ${d.doc_no?`<span class="badge b-chan">${esc(d.doc_no)}</span>`:""}
+    ${d.region?`<span class="badge b-region">${esc(d.region)}</span>`:""}
+    <span class="muted small">${esc(d.issuer||"")} · 发布 ${fmtDate(d.pub_date)} · 实施 ${fmtDate(d.effect_date)}</span>
+    ${d.source_name?`<span class="muted small">来源：${esc(d.source_name)}</span>`:""}
+  </div>`;
+  const sum=d.summary?`<div class="block"><div class="bt">📝 摘要</div><p>${esc(d.summary)}</p></div>`:"";
+  const reason=d.reason?`<div class="block"><div class="bt">💡 出台动因解读</div><p>${esc(d.reason)}</p>
+    ${d.reason_evidence&&d.reason_evidence.length?`<div class="small muted" style="margin:6px 0 4px">证据锚点（原文依据）：</div>`+d.reason_evidence.map(e=>`<div class="evi">${esc(e)}</div>`).join(""):""}</div>`:"";
+  const kp=(d.key_points&&d.key_points.length)?`<div class="block"><div class="bt">📌 条文要点</div><ul class="kp">${d.key_points.map(p=>`<li>${typeof p==="object"?`<b>${esc(p.label||"要点")}：</b>${esc(p.content||"")}`:esc(p)}</li>`).join("")}</ul></div>`:"";
+  const impact=(d.impact_industries&&d.impact_industries.length)?`<div class="block"><div class="bt">🏭 影响行业 / 岗位</div>
+    <div class="tags" style="margin-bottom:6px">${d.impact_industries.map(x=>`<span class="tag" style="background:#eaf1ff;color:#2563eb">${esc(x)}</span>`).join("")}</div>
+    ${d.impact_roles&&d.impact_roles.length?`<div class="tags">${d.impact_roles.map(x=>`<span class="tag">${esc(x)}</span>`).join("")}</div>`:""}
+    ${d.impact_scope?`<p class="small muted" style="margin-top:8px">适用对象：${esc(d.impact_scope)}</p>`:""}</div>`:"";
+  const acts=(d.actions&&d.actions.length)?`<div class="block"><div class="bt">✅ 企业需落实</div><ul class="kp">${d.actions.map(a=>`<li>${esc(a)}</li>`).join("")}</ul></div>`:"";
+  const riskB=d.risk_basis?`<div class="block"><div class="bt">⚠️ 风险判定依据</div><p class="small">${esc(d.risk_basis)}</p></div>`:"";
+  const engine=d.engine?`<div class="note">分析引擎：<b>${esc(d.engine)}</b>${d.ai_model?` / 模型 ${esc(d.ai_model)}`:""} · 置信度 ${(d.confidence??0)*100|0}%${d.degraded?" · 已降级（AI 不可用，使用规则）":""} · ${fmtDate(d.analyzed_at)}</div>`:"";
+  const links=`<div class="block"><div class="bt">🔗 原文与证据</div>
+    ${d.source_url?`<a class="link" href="${esc(d.source_url)}" target="_blank" rel="noopener">打开官方原文 ↗</a>`:""}
+    ${d.snapshot_path?` · <a class="link" href="/snapshot/${esc(d.snapshot_path)}" target="_blank" rel="noopener">查看抓取快照 ↗</a>`:""}
+    ${!d.source_url&&!d.snapshot_path?"<span class='muted small'>无原文链接</span>":""}
+  </div>`;
+  const changes=(d.changes&&d.changes.length)?`<div class="block"><div class="bt">🔁 变更追踪</div>${d.changes.slice(0,10).map(c=>`<div class="small" style="margin-bottom:4px"><span class="badge ${c.change_type==='new'?'b-risk-low':c.change_type==='updated'?'b-risk-mid':'b-chan'}">${esc(c.change_type)}</span> ${esc(c.field||"")} · ${fmtDate(c.detected_at)} ${c.old_value?`<br><span class="muted">原：${esc(String(c.old_value).slice(0,60))}</span>`:""} ${c.new_value?`<br><span class="muted">新：${esc(String(c.new_value).slice(0,60))}</span>`:""}</div>`).join("")}</div>`:"";
+
+  openDrawer(esc(d.title),
+    metaHtml+sum+reason+kp+impact+acts+riskB+links+changes+engine,
+    `<button class="btn sm" id="dfav">${d.is_favorite?"⭐ 已收藏":"☆ 收藏"}</button>
+     <button class="btn sm blue" onclick="addToLedger(${d.id})">+ 加入合规台账</button>
+     <button class="btn sm" onclick="reanalyze(${d.id})">↻ 重分析</button>`);
+  const fv=$("#dfav"); if(fv)fv.onclick=async()=>{const r=await api(`/api/documents/${id}/favorite`,{method:"POST"});fv.textContent=r.is_favorite?"⭐ 已收藏":"☆ 收藏";toast("已更新收藏");};
+}
+
+/* 加入台账表单 */
+let ledgerDocId=null;
+async function addToLedger(id){
+  let d; try{d=await api(`/api/documents/${id}`);}catch(e){toast("失败："+e.message);return;}
+  ledgerDocId=id;
+  const body=`<div class="block"><div class="bt">📄 文档</div><p class="small">${esc(d.title)}</p></div>
+  <div class="filters" style="margin-bottom:12px">
+    <select class="field" id="la_assess">
+      <option value="待判定">待判定</option><option value="适用">适用</option><option value="不适用">不适用</option></select>
+    <select class="field" id="la_prog">
+      <option value="未开始">未开始</option><option value="进行中">进行中</option><option value="已完成">已完成</option><option value="已验证">已验证</option></select>
+  </div>
+  <div style="display:grid;gap:10px">
+    <input class="field" id="la_dept" placeholder="责任部门">
+    <input class="field" id="la_person" placeholder="责任人">
+    <input class="field" id="la_due" type="date" placeholder="完成期限">
+    <textarea class="field" id="la_scope" rows="2" placeholder="适用范围说明（留空自动带出分析结论）">${esc(d.impact_scope||"")}</textarea>
+    <textarea class="field" id="la_req" rows="3" placeholder="合规义务要点（留空自动带出）"></textarea>
+    <textarea class="field" id="la_plan" rows="3" placeholder="落实计划（留空自动带出建议动作）"></textarea>
+    <textarea class="field" id="la_reason" rows="2" placeholder="适用性判定理由"></textarea>
+    <textarea class="field" id="la_note" rows="2" placeholder="证据备注（原文快照将自动留存）"></textarea>
+  </div>`;
+  openDrawer("加入合规台账",body,`<button class="btn primary" id="laSave">保存台账条目</button><button class="btn" onclick="closeDrawer()">取消</button>`);
+  $("#laSave").onclick=async()=>{
+    const payload={document_id:id,assessment:$("#la_assess").value,progress:$("#la_prog").value,
+      owner_dept:$("#la_dept").value,owner_person:$("#la_person").value,due_date:$("#la_due").value,
+      applicable_scope:$("#la_scope").value,requirement:$("#la_req").value,action_plan:$("#la_plan").value,
+      assess_reason:$("#la_reason").value,evidence_note:$("#la_note").value};
+    try{await api("/api/ledger",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(payload)});
+      toast("已加入台账，原文快照自动留存为证据");closeDrawer();if(curView==="ledger")renderLedger();}catch(e){toast("失败："+e.message);}
+  };
+}
+
+/* ============ 视图：专题提取 ============ */
+const topicState={kw:"",days:"",risk:""};
+async function renderTopics(){
+  const box=$("#view");
+  let presets={presets:[],db_themes:[]};
+  try{presets=await api("/api/topics/presets");}catch(e){}
+  const chips=[...new Set([...(presets.presets||[]),...(presets.db_themes||[])])];
+  box.innerHTML=`<div class="toolbar fade">
+    <div class="search"><span class="si">🎯</span>
+      <input id="topicKw" placeholder="输入主题关键词，如：粉尘防爆 / 有限空间 / 危险化学品…" value="${esc(topicState.kw)}"></div>
+    <select class="field" id="topicDays" style="width:auto">
+      <option value="">全部时间</option>
+      <option value="30" ${topicState.days==="30"?"selected":""}>近 30 天</option>
+      <option value="90" ${topicState.days==="90"?"selected":""}>近 90 天</option>
+      <option value="365" ${topicState.days==="365"?"selected":""}>近 1 年</option>
+    </select>
+    <button class="btn primary" id="topicGo">提取专题</button>
+  </div>
+  <div class="filters" id="topicChips">
+    ${chips.map(t=>`<span class="chip" data-kw="${esc(t)}">${esc(t)}</span>`).join("")||'<span class="muted small">暂无预设</span>'}
+  </div>
+  <div id="topicBody"><div class="empty">输入关键词或点击上方主题标签，一键提取该主题下的更新资料，<br>自动汇总风险分布、影响行业、需落实动作清单，并可导出 Excel 专题档案。</div></div>`;
+
+  $("#topicGo").onclick=()=>{topicState.kw=$("#topicKw").value.trim();topicState.days=$("#topicDays").value;if(topicState.kw)loadTopic();};
+  $("#topicKw").onkeydown=e=>{if(e.key==="Enter")$("#topicGo").click();};
+  $("#topicDays").onchange=()=>{topicState.days=$("#topicDays").value;if(topicState.kw)loadTopic();};
+  $$("#topicChips .chip").forEach(c=>c.onclick=()=>{topicState.kw=c.dataset.kw;$("#topicKw").value=topicState.kw;loadTopic();});
+  if(topicState.kw)loadTopic();
+}
+async function loadTopic(){
+  const box=$("#topicBody"); if(!box)return;
+  box.innerHTML=`<div class="loading">正在提取「${esc(topicState.kw)}」相关更新资料…</div>`;
+  let d; try{d=await api(`/api/topics/digest?kw=${enc(topicState.kw)}${topicState.days?"&days="+topicState.days:""}`);}
+  catch(e){box.innerHTML=`<div class="empty">提取失败：${esc(e.message)}</div>`;return;}
+  const agg=d.agg||{};
+  if(!d.total){box.innerHTML=`<div class="empty">未找到「${esc(d.keyword)}」相关文档，换个关键词试试（如：有限空间、动火、培训）。</div>`;return;}
+  const kpi=(v,l,c,cls,act)=>`<div class="card kpi ${cls||""}"${act?` style="cursor:pointer" title="点击查看明细" onclick="${act}"`:""}><div class="v">${v}</div><div class="l">${l}</div></div>`;
+  const riskBars=["高","中","低"].filter(r=>agg.risk_dist&&agg.risk_dist[r]!=null).map(r=>({label:r+"风险",value:agg.risk_dist[r],cls:r==="高"?"r-high":r==="中"?"r-mid":"r-low"}));
+  const monthBars=(agg.monthly||[]).map(m=>({label:m.month.slice(2),value:m.count}));
+  const docCard=(it)=>`<div class="doc">
+    <h3 onclick="openDoc(${it.id})">${esc(it.title)}</h3>
+    <div class="meta">
+      <span class="badge b-type">${esc(TYPE_NAME[it.doc_type]||it.doc_type)}</span>
+      ${it.status?`<span class="badge b-status">${esc(it.status)}</span>`:""}
+      ${it.risk_level?`<span class="badge ${riskClass(it.risk_level)}">${it.risk_level}风险</span>`:""}
+      ${it.doc_no?`<span class="badge b-chan">${esc(it.doc_no)}</span>`:""}
+      <span class="muted small">${esc(it.issuer||"")} · ${fmtDate(it.pub_date)}</span>
+    </div>
+    ${it.summary?`<p class="summary">${esc(it.summary)}</p>`:""}
+    <div class="acts">
+      <button class="btn sm" onclick="openDoc(${it.id})">查看解读</button>
+      <button class="btn sm blue" onclick="addToLedger(${it.id})">+ 入台账</button>
+      ${it.source_url?`<a class="btn sm" href="${esc(it.source_url)}" target="_blank" rel="noopener">官方原文 ↗</a>`:""}
+    </div></div>`;
+  box.innerHTML=`<div class="grid kpis fade">
+    ${kpi(d.total,"相关文件", "篇","","topicKpi('docs')")}
+    ${kpi(agg.risk_dist?agg.risk_dist["高"]:0,"高风险","","red","topicKpi('high')")}
+    ${kpi((agg.top_industries||[]).length,"影响行业","类","","topicKpi('ind')")}
+    ${kpi((agg.actions||[]).length,"落实动作","条","","topicKpi('acts')")}
+  </div>
+  <div class="section"><h2>📋 专题档案：${esc(d.keyword)} <span class="hint">${fmtDate(agg.date_min)} ~ ${fmtDate(agg.date_max)} · 匹配词：${esc((d.terms||[]).slice(0,8).join("、"))}</span></h2>
+    <div class="two-col">
+      <div class="card" style="padding:16px"><div style="font-weight:700;margin-bottom:4px">风险分布</div>
+        <div class="chart">${barChart(riskBars,{height:120})}</div></div>
+      <div class="card" style="padding:16px"><div style="font-weight:700;margin-bottom:4px">月度发布节奏</div>
+        <div class="chart">${monthBars.length?barChart(monthBars,{height:120}):'<div class="muted small">无日期数据</div>'}</div></div>
+    </div></div>
+  <div class="section"><h2 id="topicIndSec">🏭 影响行业 / 岗位</h2><div class="card" style="padding:14px 16px">
+    <div class="tags">${(agg.top_industries||[]).map(x=>`<span class="tag" style="background:#eaf1ff;color:#2563eb">${esc(x.name)} · ${x.count}</span>`).join("")||'<span class="muted">暂无</span>'}</div>
+    ${(agg.top_roles||[]).length?`<div class="tags" style="margin-top:6px">${agg.top_roles.map(x=>`<span class="tag">${esc(x.name)} · ${x.count}</span>`).join("")}</div>`:""}
+  </div></div>
+  <div class="section"><h2 id="topicActsSec">✅ 企业需落实动作汇总 <span class="hint">跨文件去重，按风险排序</span></h2>
+    <div class="card" style="padding:8px 16px">${(agg.actions||[]).map(a=>`<div class="kp" style="margin:0"><li style="border:none;background:transparent;padding:7px 0;border-bottom:1px dashed var(--line)">
+      ${a.risk==="高"?'<b style="color:var(--danger)">【高】</b>':""}${esc(a.text)}${a.count>1?` <span class="muted small">（${a.count} 份文件提及）</span>`:""}</li></div>`).join("")||'<div class="muted">暂无</div>'}</div></div>
+  <div class="section"><h2>📌 关键条文要点摘录</h2>
+    <div class="card" style="padding:8px 16px">${(agg.key_points||[]).map(p=>`<div class="evi">${esc(p.label?`【${p.label}】`:"")}${esc(p.content||"")}<div class="small muted">—— ${esc((p.doc_title||"").slice(0,40))}</div></div>`).join("")||'<div class="muted" style="padding:8px 0">暂无</div>'}</div></div>
+  <div class="section"><h2 id="topicDocsSec">📚 ${topicState.risk==="高"?"⚡ 高风险相关文件":"相关文件"}（${topicState.risk==="高"?d.docs.filter(x=>x.risk_level==="高").length:d.total} 篇）<span class="hint">点击查看逐篇解读</span>
+      ${topicState.risk==="高"?`<span class="chip active" style="margin-left:8px" onclick="topicState.risk='';loadTopic()">✕ 只看高风险</span>`:""}
+      <a class="btn sm blue" style="margin-left:auto" href="/api/export/topic.xlsx?kw=${enc(d.keyword)}${topicState.days?`&days=${topicState.days}`:""}">⬇ 导出专题档案 Excel</a></h2>
+    ${(topicState.risk==="高"?d.docs.filter(x=>x.risk_level==="高"):d.docs).map(docCard).join("")}</div>`;
+}
+function topicKpi(kind){
+  if(kind==="high"){topicState.risk=topicState.risk==="高"?"":"高";loadTopic();
+    setTimeout(()=>{const el=$("#topicDocsSec");if(el)el.scrollIntoView({behavior:"smooth",block:"start"});},300);return;}
+  const map={docs:"topicDocsSec",ind:"topicIndSec",acts:"topicActsSec"};
+  const el=$("#"+map[kind]); if(el)el.scrollIntoView({behavior:"smooth",block:"start"});
+}
+
+/* ============ 视图：趋势分析 ============ */
+const trendState={period:"day",key:null,theme:null,days:30};
+async function renderTrends(){
+  const box=$("#view"); box.innerHTML=`<div class="loading">加载趋势…</div>`;
+  let data; try{data=await api(`/api/trends?period=${trendState.period}`);}catch(e){box.innerHTML=`<div class="empty">加载失败：${esc(e.message)}</div>`;return;}
+  const keys=data.available_keys||[];
+  const keyOpts=keys.map(k=>`<option value="${esc(k)}" ${k===data.period_key?"selected":""}>${esc(k)}</option>`).join("");
+  const themeBars=(data.themes||[]).map(t=>({label:t.theme,value:t.doc_count,cls:t.risk_dist&&t.risk_dist["高"]?"r-high":""}));
+  let rankHtml=""; try{const rk=await api(`/api/trends/themes?days=${trendState.days}`);
+    rankHtml=(rk.items||[]).map((t,i)=>`<div class="row between" style="padding:6px 0;border-bottom:1px solid var(--line)">
+      <span><b>${i+1}.</b> ${esc(t.theme)}</span><span class="muted small">${t.count} 条 · 环比 ${t.avg_delta>=0?"+":""}${t.avg_delta}%</span></div>`).join("")||`<div class="muted">暂无</div>`;}catch(e){rankHtml=`<div class="muted">主题排行加载失败</div>`;}
+
+  box.innerHTML=`<div class="toolbar fade">
+    <div class="row">
+      <span class="chip ${trendState.period==="day"?"active":""}" onclick="setPeriod('day')">按日</span>
+      <span class="chip ${trendState.period==="week"?"active":""}" onclick="setPeriod('week')">按周</span>
+    </div>
+    <select class="field" id="tkey" style="width:auto">${keyOpts?keyOpts:'<option>无数据</option>'}</select>
+    <button class="btn sm" onclick="rebuildTrends()">↻ 重建汇总</button>
+  </div>
+
+  <div class="section"><h2>🧮 周期趋势总结 <span class="hint">${esc(data.period_key||"—")}</span></h2>
+    <div class="card" style="padding:16px">
+      ${data.overall?`<p style="margin:0">${esc(data.overall)}</p>`:`<div class="note">本周期暂无 AI 周期总结。配置 AI 接口后点「重建汇总」可生成；或下方「按主题」分布已可用。</div>`}
+      <div class="small muted" style="margin-top:8px">覆盖文档：${data.total_docs||0} 条</div>
+    </div>
+  </div>
+
+  <div class="section"><h2>📈 主题分布（${esc(data.period_key||"—")}）<span class="hint">自动对齐最新有数据的周期</span></h2>
+    <div class="card" style="padding:16px">${themeBars.length?`<div class="chart">${barChart(themeBars,{height:Math.max(160,themeBars.length*34)})}</div>`:`<div class="muted">本周期无主题数据</div>`}</div>
+  </div>
+
+  <div class="section"><h2>🔥 近 ${trendState.days} 天主题排行</h2><div class="card" style="padding:14px 16px">${rankHtml}</div></div>
+
+  <div class="section"><h2>📉 主题时间序列</h2>
+    <div class="card" style="padding:16px">
+      <div class="filters"><select class="field" id="tTheme" style="width:auto"><option value="">全部主题合计</option>${themeBars.map(t=>`<option value="${esc(t.label)}" ${trendState.theme===t.label?"selected":""}>${esc(t.label)}</option>`).join("")}</select></div>
+      <div class="chart" id="tsChart"><div class="loading">加载…</div></div>
+    </div>
+  </div>`;
+
+  $("#tkey").onchange=async e=>{trendState.key=e.target.value;box.innerHTML=`<div class="loading">加载…</div>`;renderTrends();};
+  $("#tTheme").onchange=async e=>{trendState.theme=e.target.value;loadSeries();};
+  loadSeries();
+}
+function setPeriod(p){trendState.period=p;trendState.key=null;renderTrends();}
+async function loadSeries(){
+  const box=$("#tsChart"); if(!box)return; box.innerHTML=`<div class="loading">加载…</div>`;
+  try{const r=await api(`/api/trends/series?period=${trendState.period}&days=${trendState.days}${trendState.theme?"&theme="+enc(trendState.theme):""}`);
+    const items=(r.series||[]).map(s=>({label:String(s.key).slice(5),value:s.count}));
+    box.innerHTML=items.length?barChart(items,{height:220}):`<div class="muted">暂无序列数据</div>`;}catch(e){box.innerHTML=`<div class="muted">序列加载失败</div>`;}
+}
+async function rebuildTrends(){try{toast("正在重建趋势…");const r=await api("/api/trends/rebuild?days=180",{method:"POST"});toast("重建完成，新增/更新 "+((r.keys||[]).length)+" 个周期");renderTrends();}catch(e){toast("失败："+e.message);}}
+
+/* ============ 视图：合规台账 ============ */
+const ledgerState={assessment:"",progress:"",risk:"",overdue:false,page:1};
+async function renderLedger(){
+  const box=$("#view");
+  box.innerHTML=`<div class="toolbar fade">
+    <div class="row">
+      <span class="chip ${!ledgerState.assessment?"active":""}" onclick="lFilter('assessment','')">全部</span>
+      <span class="chip ${ledgerState.assessment==='待判定'?"active":""}" onclick="lFilter('assessment','待判定')">待判定</span>
+      <span class="chip ${ledgerState.assessment==='适用'?"active":""}" onclick="lFilter('assessment','适用')">适用</span>
+      <span class="chip ${ledgerState.assessment==='不适用'?"active":""}" onclick="lFilter('assessment','不适用')">不适用</span>
+    </div>
+    <div class="row">
+      <span class="chip ${ledgerState.overdue?"active":""}" onclick="lFilter('overdue',!ledgerState.overdue)">仅超期</span>
+    </div>
+    <div class="spacer"></div>
+    <a class="btn" href="/api/export/ledger.xlsx">⬇ Excel</a>
+    <a class="btn" href="/api/export/ledger.pdf">⬇ PDF</a>
+  </div>
+  <div id="ledgerBody"><div class="loading">加载…</div></div>`;
+  fetchLedger();
+}
+function lFilter(k,v){ledgerState[k]=v;ledgerState.page=1;renderLedger();}
+async function fetchLedger(){
+  const box=$("#ledgerBody"); if(!box)return; box.innerHTML=`<div class="loading">加载…</div>`;
+  let url=`/api/ledger?page=${ledgerState.page}&page_size=50`;
+  if(ledgerState.assessment)url+="&assessment="+enc(ledgerState.assessment);
+  if(ledgerState.progress)url+="&progress="+enc(ledgerState.progress);
+  if(ledgerState.risk)url+="&risk="+enc(ledgerState.risk);
+  if(ledgerState.overdue)url+="&overdue=1";
+  let d; try{d=await api(url);}catch(e){box.innerHTML=`<div class="empty">加载失败：${esc(e.message)}</div>`;return;}
+  if(!d.items.length){box.innerHTML=`<div class="empty">台账为空。在「知识库检索」中点击文档的「+ 入台账」即可建立合规跟踪条目。</div>`;return;}
+  const rows=d.items.map(it=>`<tr>
+    <td><b>${esc(it.title)}</b><div class="small muted">${esc(it.doc_no||"")} · ${esc(it.doc_type)} · ${fmtDate(it.pub_date)}</div></td>
+    <td><select class="selmini" onchange="patchLedger(${it.id},'assessment',this.value)">
+      ${["待判定","适用","不适用"].map(o=>`<option ${it.assessment===o?"selected":""}>${o}</option>`).join("")}</select></td>
+    <td>${it.is_overdue?'<span class="overdue">':''}${fmtDate(it.due_date)||"—"}${it.is_overdue?' ⚠</span>':''}</td>
+    <td><select class="selmini" onchange="patchLedger(${it.id},'progress',this.value)">
+      ${["未开始","进行中","已完成","已验证"].map(o=>`<option ${it.progress===o?"selected":""}>${o}</option>`).join("")}</select></td>
+    <td><div class="small">${esc(it.owner_dept||"—")}<br>${esc(it.owner_person||"—")}</div></td>
+    <td><div class="small" style="max-width:220px">${esc((it.requirement||"").slice(0,80))||"—"}</div></td>
+    <td><a class="link" onclick="showEvidence(${it.id})">证据</a> · <a class="link" onclick="delLedger(${it.id})">删除</a></td>
+    <td>${it.risk_level?`<span class="badge ${riskClass(it.risk_level)}">${it.risk_level}</span>`:"—"}</td>
+  </tr>`).join("");
+  box.innerHTML=`<div class="table-wrap"><table><thead><tr>
+    <th>文档 / 文号</th><th>适用性</th><th>期限</th><th>进度</th><th>责任</th><th>义务要点</th><th>操作</th><th>风险</th></tr></thead><tbody>${rows}</tbody></table></div>
+    <div class="pager"><span class="muted small">共 ${d.total} 条 · 第 ${d.page}/${d.pages} 页</span>
+    ${d.page>1?`<button class="btn sm" onclick="lPage(${d.page-1})">← 上</button>`:""}
+    ${d.page<d.pages?`<button class="btn sm" onclick="lPage(${d.page+1})">下 →</button>`:""}</div>`;
+}
+function lPage(p){ledgerState.page=p;fetchLedger();}
+async function patchLedger(id,field,val){try{await api(`/api/ledger/${id}`,{method:"PATCH",headers:{"Content-Type":"application/json"},body:JSON.stringify({[field]:val})});toast("已更新");}catch(e){toast("失败："+e.message);fetchLedger();}}
+async function delLedger(id){if(!confirm("确认删除该台账条目？证据记录将一并删除。"))return;try{await api(`/api/ledger/${id}`,{method:"DELETE"});toast("已删除");fetchLedger();}catch(e){toast("失败："+e.message);}}
+async function showEvidence(id){let d;try{d=await api(`/api/ledger/${id}/evidence`);}catch(e){toast("加载失败："+e.message);return;}
+  const items=(d.items||[]).map(e=>`<div class="evi">【${esc(e.kind)}】 ${esc(e.note||"")} ${e.path?`· <a class="link" href="/snapshot/${esc(e.path)}" target="_blank" rel="noopener">查看</a>`:""} ${e.sha256?`<div class="small muted">SHA256: ${esc(e.sha256.slice(0,24))}…</div>`:""}</div>`).join("")||`<div class="muted">暂无证据</div>`;
+  openDrawer("证据留存",`<div class="block"><div class="bt">📎 证据清单</div>${items}
+    <hr class="sep"><div class="small muted">可补充外部证据链接/文件说明（留空 path 仅记录说明）：</div>
+    <div style="display:grid;gap:8px;margin-top:8px">
+      <input class="field" id="evKind" value="link" placeholder="类型：link / file / snapshot">
+      <input class="field" id="evPath" placeholder="路径或链接（可选）">
+      <input class="field" id="evNote" placeholder="说明">
+      <button class="btn primary" id="evAdd">登记证据</button></div></div>`,"");
+  const a=$("#evAdd");if(a)a.onclick=async()=>{try{await api(`/api/ledger/${id}/evidence?kind=${enc($("#evKind").value)}&path=${enc($("#evPath").value)}&note=${enc($("#evNote").value)}`,{method:"POST"});toast("已登记");showEvidence(id);}catch(e){toast("失败："+e.message);}};
+}
+
+/* ============ 视图：源与抓取 ============ */
+async function renderSources(){
+  const box=$("#view"); box.innerHTML=`<div class="loading">加载…</div>`;
+  let d; try{d=await api("/api/sources");}catch(e){box.innerHTML=`<div class="empty">加载失败：${esc(e.message)}</div>`;return;}
+  const cards=d.items.map(s=>{
+    const lr=s.last_run_detail;
+    const stat=lr?`状态 <b class="${lr.status==='ok'?'':''}">${esc(lr.status||"—")}</b> · 发现 ${lr.items_found??0} · 新增 ${lr.items_new??0} · 过滤 ${lr.items_filtered??0} · ${fmtDate(lr.finished_at)}`
+      :"尚未运行";
+    const msg=lr&&lr.message?`<div class="run">${esc(String(lr.message).slice(0,160))}</div>`:"";
+    return `<div class="src">
+      <div class="hd"><h3>${esc(s.name)}</h3>
+        <span class="badge b-chan">${esc(s.channel)}</span>
+        <button class="toggle ${s.enabled?"on":""}" onclick="toggleSrc(${s.id},${s.enabled})" aria-label="启用/停用"></button>
+      </div>
+      <div class="stat"><span>${stat}</span><span>累计新增：${s.total_new??0}</span><span>地区：${esc(s.region||"—")}</span></div>
+      ${msg}
+      <div class="acts">
+        <button class="btn sm blue" onclick="runSrc(${s.id})">▶ 立即抓取</button>
+        <button class="btn sm danger" onclick="delSrc(${s.id})">删除</button>
+      </div>
+    </div>`;}).join("");
+  const st=await api("/api/fetch/status").catch(()=>({}));
+  box.innerHTML=`<div class="toolbar fade">
+    <button class="btn primary" id="runAll">▶ 全量抓取</button>
+    <span class="pill" id="fetchStat">${st.running?"抓取中…":"空闲"}</span>
+    <button class="btn sm" id="rebuildStatic">⬇ 重建网页版</button>
+    <span class="pill" id="staticStat">离线版：读取中…</span>
+    <button class="btn sm" onclick="renderSources()">↻ 刷新</button>
+    <button class="btn sm" id="addSrc">+ 添加数据源</button>
+  </div>
+  <div class="section"><h2>📡 数据源（${d.items.length}）</h2>${cards}</div>
+  <div class="section"><h2>🧾 抓取日志</h2><div class="table-wrap"><div id="runsBody"><div class="loading">加载…</div></div></div></div>`;
+  $("#runAll").onclick=runAll;
+  $("#addSrc").onclick=showAddSrc;
+  $("#rebuildStatic").onclick=rebuildStatic;
+  loadStaticInfo();
+  loadRuns();
+  if(st.running)pollFetch();
+}
+async function loadRuns(){
+  const box=$("#runsBody"); if(!box)return; box.innerHTML=`<div class="loading">加载…</div>`;
+  try{const r=await api("/api/fetch/runs?limit=30");
+    const rows=(r.items||[]).map(rn=>`<tr><td>${esc(rn.source_key)}</td><td>${esc(rn.status)}</td>
+      <td>${rn.items_found??0}</td><td>${rn.items_new??0}</td><td>${rn.items_filtered??0}</td>
+      <td class="small">${fmtDate(rn.started_at)}</td><td class="small">${esc(String(rn.message||"").slice(0,80))}</td></tr>`).join("");
+    box.innerHTML=`<table><thead><tr><th>源</th><th>状态</th><th>发现</th><th>新增</th><th>过滤</th><th>开始</th><th>信息</th></tr></thead><tbody>${rows||`<tr><td colspan="7" class="muted">暂无日志</td></tr>`}</tbody></table>`;
+  }catch(e){box.innerHTML=`<div class="muted">加载失败</div>`;}
+}
+async function runAll(){try{const r=await api("/api/fetch/run?analyze=true",{method:"POST"});toast(r.message||"已开始全量抓取");pollFetch();}catch(e){toast("失败："+e.message);}}
+/* 顶栏「立即更新」：全量抓取 → 完成后自动刷新当前视图 */
+async function fetchNow(){
+  if(fetchNow._busy)return toast("已有更新任务在进行中…");
+  try{fetchNow._busy=true;await api("/api/fetch/run?analyze=true",{method:"POST"});
+    toast("已开始抓取最新材料，完成后自动刷新…");
+    clearInterval(fetchTimer);const t0=Date.now();
+    fetchTimer=setInterval(async()=>{try{const st=await api("/api/fetch/status");
+      if(!st.running){clearInterval(fetchTimer);fetchNow._busy=false;
+        toast("✅ 已更新到最新数据");go(curView);}
+      else if(Date.now()-t0>180000){clearInterval(fetchTimer);fetchNow._busy=false;}}
+      catch(e){clearInterval(fetchTimer);fetchNow._busy=false;}},3000);}
+  catch(e){fetchNow._busy=false;toast("失败："+e.message);}
+}
+async function runSrc(id){try{await api(`/api/sources/${id}/run`,{method:"POST"});toast("已开始抓取该源");pollFetch();}catch(e){toast("失败："+e.message);}}
+let fetchTimer=null;
+function pollFetch(){clearInterval(fetchTimer);fetchTimer=setInterval(async()=>{try{const st=await api("/api/fetch/status");
+  const el=$("#fetchStat");if(el)el.textContent=st.running?("抓取中："+(st.current||"")):"空闲";
+  if(!st.running){clearInterval(fetchTimer);loadRuns();loadStaticInfo();const fs=$("#fetchStat");if(fs)fs.textContent="空闲 · 已更新";}}catch(e){clearInterval(fetchTimer);}},2500);}
+async function loadStaticInfo(){
+  const el=$("#staticStat"); if(!el)return;
+  try{const i=await api("/api/static/info");
+    el.textContent=i.exists?`离线版：${i.updated_at.slice(5,16)} · ${i.size_mb}MB${i.enabled?" · 抓取后自动更新":" · 自动更新已关闭"}`:"离线版：尚未生成";
+  }catch(e){el.textContent="离线版：状态未知";}
+}
+async function rebuildStatic(){
+  try{const r=await api("/api/static/build",{method:"POST"});toast(r.message||"已重建网页版");loadStaticInfo();}
+  catch(e){toast("重建失败："+e.message);}
+}
+async function toggleSrc(id,enabled){try{await api(`/api/sources/${id}`,{method:"PATCH",headers:{"Content-Type":"application/json"},body:JSON.stringify({enabled:enabled?0:1})});renderSources();}catch(e){toast("失败："+e.message);}}
+async function delSrc(id){if(!confirm("确认删除该数据源？"))return;try{await api(`/api/sources/${id}`,{method:"DELETE"});toast("已删除");renderSources();}catch(e){toast("失败："+e.message);}}
+function showAddSrc(){
+  const body=`<div style="display:grid;gap:10px">
+    <input class="field" id="sk_key" placeholder="源标识（英文，如 local_xx）">
+    <input class="field" id="sk_name" placeholder="名称">
+    <input class="field" id="sk_url" placeholder="列表页 URL">
+    <input class="field" id="sk_channel" placeholder="通道：mem_tzgg / openstd_gb / hbba_std / mem_zcfg">
+    <input class="field" id="sk_type" placeholder="默认类型（notice/rule/law…）">
+    <input class="field" id="sk_region" placeholder="地区（如 国家级 / 某省）">
+  </div>`;
+  openDrawer("添加数据源",body,`<button class="btn primary" id="skSave">保存</button><button class="btn" onclick="closeDrawer()">取消</button>`);
+  $("#skSave").onclick=async()=>{const payload={key:$("#sk_key").value,url:$("#sk_url").value,name:$("#sk_name").value,
+    channel:$("#sk_channel").value,type_default:$("#sk_type").value||"notice",region:$("#sk_region").value||"国家级"};
+    try{await api("/api/sources",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(payload)});toast("已添加");closeDrawer();renderSources();}catch(e){toast("失败："+e.message);}};
+}
+
+/* ============ 抓取状态条 ============ */
+function refreshFetchPill(o){const el=$("#fetchPill");if(!el||!o)return;
+  el.innerHTML=`更新 <b>${fmtDate(o.fetch.last_fetch_at)||"—"}</b> · ${esc(o.fetch.last_fetch_status||"—")}`;}
+
+/* ============ 主渲染分发 ============ */
+async function render(){
+  try{
+    if(curView==="dashboard")await renderDashboard();
+    else if(curView==="docs"||curView==="laws"||curView==="standards")await renderDocs();
+    else if(curView==="topics")await renderTopics();
+    else if(curView==="trends")await renderTrends();
+    else if(curView==="ledger")await renderLedger();
+    else if(curView==="sources")await renderSources();
+  }catch(e){$("#view").innerHTML=`<div class="empty">渲染失败：${esc(e.message)}</div>`;}
+}
+function debounce(fn,ms){let t;return(...a)=>{clearTimeout(t);t=setTimeout(()=>fn(...a),ms);};}
+function enc(s){return encodeURIComponent(s);}
+
+/* ============ 启动 ============ */
+(function(){
+  // 支持 #topics|关键词 形式的可分享专题链接
+  const parts=decodeURIComponent(location.hash.replace("#","")).split("|");
+  if(TITLES[parts[0]])curView=parts[0];
+  if(parts[0]==="topics"&&parts[1])topicState.kw=parts.slice(1).join("|").trim();
+})();
+go(curView);
+/* 打开页面即自动补抓：距上次抓取超过 N 小时（服务端判定，带防刷保护）→ 后台静默抓一次，完成后自动刷新页面 */
+(function(){
+  api("/api/fetch/refresh-if-stale",{method:"POST"}).then(r=>{
+    if(!r.started)return;
+    toast("数据超过"+(r.stale_hours||6)+"小时未更新，后台正在补抓…");
+    const t=setInterval(async()=>{
+      try{
+        const st=await api("/api/fetch/status");
+        if(st.running)return;
+        clearInterval(t);
+        toast("数据已更新，正在刷新页面…");
+        go(curView);
+      }catch(e){clearInterval(t);}
+    },3000);
+  }).catch(()=>{});
+})();
+// 周期刷新抓取状态条
+setInterval(()=>{if(curView!=="sources")api("/api/stats/overview").then(refreshFetchPill).catch(()=>{});},30000);
+</script>
+</body>
+</html>

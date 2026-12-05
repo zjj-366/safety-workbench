@@ -1,0 +1,138 @@
+#!/usr/bin/env python3
+"""把服务版数据库打包成「单文件网页版」工作台。
+
+用法：
+    python tools/build_static.py                    # 读 data/app.db → 输出到 /workspace
+    python tools/build_static.py --db 路径 --out 路径
+
+产物是一个自包含 HTML：双击即可用浏览器打开，无需服务器、无需联网。
+服务版每次抓取/分析后重新运行本脚本，即可得到最新数据快照的网页版。
+"""
+from __future__ import annotations
+
+import argparse
+import json
+import sqlite3
+import sys
+from datetime import datetime
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parent.parent
+TEMPLATE = Path(__file__).resolve().parent / "static_template.html"
+
+SOURCE_DESC = {
+    "mem_tzgg": "应急管理部通知公告栏目：部令、公告、通知（含正文、文号、生效日提取）",
+    "mem_zcfg": "应急管理部政策法规栏目（自动探测）：法律法规、部门规章、征求意见稿",
+    "openstd_gb": "国家标准全文公开系统最新发布：GB/GB-T，按安全生产相关性词典强过滤",
+    "hbba_std": "全国标准信息公共服务平台行业标准：AQ/KA/YJ/XF/TSG 直接准入，化工/煤碳/建筑等高危行业须叠加强安全关键词",
+}
+
+
+def _loads(v, default):
+    if not v:
+        return default
+    try:
+        out = json.loads(v)
+        return out if out is not None else default
+    except Exception:
+        return default
+
+
+def export_data(db_path: Path) -> dict:
+    conn = sqlite3.connect(str(db_path))
+    conn.row_factory = sqlite3.Row
+    q = lambda s, *p: conn.execute(s, p).fetchall()
+
+    sources = {r["key"]: dict(r) for r in q("SELECT * FROM sources")}
+    analyses = {r["document_id"]: dict(r) for r in q("SELECT * FROM analyses")}
+    changes = {}
+    for r in q("SELECT document_id, change_type, field, detected_at FROM doc_changes "
+               "ORDER BY detected_at DESC LIMIT 300"):
+        changes.setdefault(r["document_id"], []).append(
+            {"change_type": r["change_type"], "field": r["field"],
+             "detected_at": (r["detected_at"] or "")[:10]})
+
+    docs = []
+    for r in q("SELECT * FROM documents ORDER BY pub_date DESC, id DESC"):
+        d = dict(r)
+        a = analyses.get(d["id"], {})
+        src = sources.get(d["source_key"] or "", {})
+        doc = {
+            "id": d["id"],
+            "title": d["title"],
+            "doc_no": d["doc_no"] or "",
+            "doc_type": d["doc_type"] or "",
+            "status": d["status"] or "",
+            "issuer": d["issuer"] or "",
+            "region": d["region"] or "",
+            "pub_date": d["pub_date"] or "",
+            "effect_date": d["effect_date"] or "",
+            "risk_level": d["risk_level"] or "",
+            "themes": _loads(d.get("themes"), []),
+            "source_key": d["source_key"] or "",
+            "source_name": src.get("name", d["source_key"] or ""),
+            "source_url": d["source_url"] or "",
+            # 分析结果
+            "summary": a.get("summary") or "",
+            "reason": a.get("reason") or "",
+            "reason_evidence": _loads(a.get("reason_evidence"), []),
+            "key_points": _loads(a.get("key_points"), []),
+            "impact_industries": _loads(a.get("impact_industries"), []),
+            "impact_roles": _loads(a.get("impact_roles"), []),
+            "impact_scope": a.get("impact_scope") or "",
+            "actions": _loads(a.get("actions"), []),
+            "risk_basis": a.get("risk_basis") or "",
+            "engine": a.get("engine") or "",
+            "confidence": a.get("confidence"),
+            # 检索用正文（前 900 字足够建倒排记忆 + 命中摘要）
+            "text": (d.get("full_text") or d.get("raw_excerpt") or "")[:900],
+            "changes": changes.get(d["id"], [])[:5],
+        }
+        docs.append(doc)
+
+    return {
+        "app": "安全生产法规标准工作台",
+        "generated_at": datetime.now().strftime("%Y-%m-%d %H:%M"),
+        "doc_count": len(docs),
+        "sources": [
+            {"key": s["key"], "name": s["name"], "channel": s.get("channel", ""),
+             "region": s.get("region", ""), "desc": SOURCE_DESC.get(s["key"], "")}
+            for s in sources.values() if s.get("key") != "_" and not str(s["key"]).startswith("_")
+        ] or [{"key": "mem", "name": "应急管理部等官方渠道", "channel": "-", "region": "国家级",
+               "desc": "本期数据快照来源"}],
+        "docs": docs,
+    }
+
+
+def js_safe(s: str) -> str:
+    """内联进 <script> 的安全处理：防 </script> 逃逸、防 U+2028/2029 断行。"""
+    return (s.replace("</", "<\\/")
+             .replace("\u2028", "\\u2028").replace("\u2029", "\\u2029"))
+
+
+def build(db_path: Path, out_path: Path) -> Path:
+    data = export_data(db_path)
+    tpl = TEMPLATE.read_text(encoding="utf-8")
+    payload = json.dumps(data, ensure_ascii=False, separators=(",", ":"))
+    html = tpl.replace("__SAFETY_DATA_JSON__", js_safe(payload))
+    out_path.parent.mkdir(parents=True, exist_ok=True)
+    out_path.write_text(html, encoding="utf-8")
+    size_mb = out_path.stat().st_size / 1e6
+    print(f"[build] 文档 {data['doc_count']} 篇 · 输出 {out_path} · {size_mb:.2f} MB")
+    return out_path
+
+
+def main() -> None:
+    ap = argparse.ArgumentParser(description="生成单文件网页版工作台")
+    ap.add_argument("--db", default=str(ROOT / "data" / "app.db"), help="服务版 SQLite 路径")
+    ap.add_argument("--out", default=str(ROOT / "安全生产法规标准工作台_网页版.html"), help="输出 HTML 路径")
+    args = ap.parse_args()
+    db = Path(args.db)
+    if not db.exists():
+        print(f"[build] 数据库不存在：{db}", file=sys.stderr)
+        sys.exit(1)
+    build(db, Path(args.out))
+
+
+if __name__ == "__main__":
+    main()
