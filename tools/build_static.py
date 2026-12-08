@@ -14,8 +14,17 @@ import argparse
 import json
 import sqlite3
 import sys
-from datetime import datetime
+from datetime import datetime, timedelta, timezone
 from pathlib import Path
+
+# GitHub Actions 等 CI 服务器通常用 UTC；统一按北京时间(UTC+8)生成快照时间，
+# 避免网页上显示的时间比实际晚 8 小时。
+_BEIJING_TZ = timezone(timedelta(hours=8))
+
+
+def _now_cn() -> datetime:
+    """返回当前北京时间（带时区），本地/云端显示一致。"""
+    return datetime.now(_BEIJING_TZ)
 
 ROOT = Path(__file__).resolve().parent.parent
 TEMPLATE = Path(__file__).resolve().parent / "static_template.html"
@@ -92,7 +101,7 @@ def export_data(db_path: Path) -> dict:
 
     return {
         "app": "安全生产法规标准工作台",
-        "generated_at": datetime.now().strftime("%Y-%m-%d %H:%M"),
+        "generated_at": _now_cn().strftime("%Y-%m-%d %H:%M"),
         "doc_count": len(docs),
         "sources": [
             {"key": s["key"], "name": s["name"], "channel": s.get("channel", ""),
