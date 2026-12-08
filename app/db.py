@@ -146,6 +146,23 @@ def build_match_query(keyword: str) -> str:
 
 DEFAULT_SOURCES: list[dict[str, Any]] = [
     {
+        "key": "npc_law",
+        "name": "中国人大网 · 法律公布/修改决定/草案征求意见",
+        "url": "http://www.npc.gov.cn/c2/kgfb/",
+        "channel": "npc_law",
+        "type_default": "law",
+        "region": "国家级",
+        "max_pages": 2,
+        "extra_json": json.dumps({
+            "issuer": "全国人民代表大会常务委员会",
+            "extra_entries": [
+                "http://www.npc.gov.cn/npc/c2/c30834/",
+                # 钉住：2026-11-06《安全生产法》等十五部法律修正决定（详情页）
+                "http://www.npc.gov.cn/npc/c2/c30834/202611/t20261106_458549.html",
+            ],
+        }, ensure_ascii=False),
+    },
+    {
         "key": "mem_tzgg",
         "name": "应急管理部 · 通知公告",
         "url": "https://www.mem.gov.cn/gk/tzgg/",
