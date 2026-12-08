@@ -1,12 +1,18 @@
-# 每日自动更新 + 自动发布到 GitHub Pages —— 零安装、零服务器方案
+# 每日自动更新 + 自动发布到 GitHub Pages —— 稳定版（gh-pages 分支方案）
 #
-# 效果：每天北京时间 07:30，云端自动抓取应急部/国标委等官方源 → 分析 → 重建网页版
-#       → 自动发布到 https://<你的用户名>.github.io/<仓库名>/ （微信/钉钉/浏览器均可打开）
+# 为什么换这个版本：
+#   原方案用 deploy-pages@v4 发布，多次手动触发后会出现
+#   "No artifacts named github-pages were found" 错误（GitHub 平台侧问题）。
+#   本版本改用 gh-pages 分支发布，完全绕开 artifact 机制，稳定可靠。
 #
-# 首次使用（只需一次）：
-#   1. 把本项目文件上传到 GitHub 仓库
-#   2. 仓库 Settings → Pages → Build and deployment → Source 选「GitHub Actions」
-#   3. 到 Actions 页手动点一次「Run workflow」立即生成并发布
+# 首次使用（只需设置一次）：
+#   1. 用本文件覆盖仓库里的 .github/workflows/daily-update.yml
+#   2. 到 Actions 页手动点一次「Run workflow」，等它跑绿（会推送到 gh-pages 分支）
+#   3. 仓库 Settings → Pages → Build and deployment → Source 选「Deploy from a branch」
+#      分支选 gh-pages，目录选 /(root)，点 Save
+#
+# 网站地址不变：https://<用户名>.github.io/<仓库名>/
+
 name: 每日更新网页版
 
 on:
@@ -15,20 +21,11 @@ on:
   workflow_dispatch:            # 支持在网页上手动点「Run workflow」立即跑一次
 
 permissions:
-  contents: write               # 提交最新数据回仓库
-  pages: write                  # 发布 Pages
-  id-token: write               # Pages 部署鉴权
-
-concurrency:
-  group: pages
-  cancel-in-progress: false     # 上一次发布未完成时不打断
+  contents: write               # 提交数据回仓库 + 推送 gh-pages 分支
 
 jobs:
   update-and-deploy:
     runs-on: ubuntu-latest
-    environment:
-      name: github-pages
-      url: ${{ steps.deployment.outputs.page_url }}
     steps:
       - name: 检出代码
         uses: actions/checkout@v4
@@ -57,19 +54,16 @@ jobs:
             git push
           fi
 
-      - name: 准备 Pages 站点（统一命名为 index.html）
+      - name: 准备站点目录
         run: |
           mkdir -p _site
           cp 安全生产法规标准工作台_网页版.html _site/index.html
+          touch _site/.nojekyll
 
-      - name: 配置 Pages
-        uses: actions/configure-pages@v5
-
-      - name: 上传站点
-        uses: actions/upload-pages-artifact@v3
+      - name: 发布到 gh-pages 分支
+        uses: peaceiris/actions-gh-pages@v4
         with:
-          path: _site
-
-      - name: 发布
-        id: deployment
-        uses: actions/deploy-pages@v4
+          github_token: ${{ secrets.GITHUB_TOKEN }}
+          publish_dir: ./_site
+          publish_branch: gh-pages
+          keep_files: false
