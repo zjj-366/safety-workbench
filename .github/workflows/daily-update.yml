@@ -1,0 +1,75 @@
+# 每日自动更新 + 自动发布到 GitHub Pages —— 零安装、零服务器方案
+#
+# 效果：每天北京时间 07:30，云端自动抓取应急部/国标委等官方源 → 分析 → 重建网页版
+#       → 自动发布到 https://<你的用户名>.github.io/<仓库名>/ （微信/钉钉/浏览器均可打开）
+#
+# 首次使用（只需一次）：
+#   1. 把本项目文件上传到 GitHub 仓库
+#   2. 仓库 Settings → Pages → Build and deployment → Source 选「GitHub Actions」
+#   3. 到 Actions 页手动点一次「Run workflow」立即生成并发布
+name: 每日更新网页版
+
+on:
+  schedule:
+    - cron: '30 23 * * *'      # UTC 23:30 = 北京时间 07:30
+  workflow_dispatch:            # 支持在网页上手动点「Run workflow」立即跑一次
+
+permissions:
+  contents: write               # 提交最新数据回仓库
+  pages: write                  # 发布 Pages
+  id-token: write               # Pages 部署鉴权
+
+concurrency:
+  group: pages
+  cancel-in-progress: false     # 上一次发布未完成时不打断
+
+jobs:
+  update-and-deploy:
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: 检出代码
+        uses: actions/checkout@v4
+
+      - name: 准备 Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+          cache: pip
+
+      - name: 安装依赖
+        run: pip install -r requirements.txt
+
+      - name: 抓取 + 分析 + 重建网页版
+        run: python run.py --once
+
+      - name: 提交最新网页版与数据库（保留历史数据）
+        run: |
+          git config user.name  "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A data 安全生产法规标准工作台_网页版.html
+          if git diff --cached --quiet; then
+            echo "今日无更新，跳过提交"
+          else
+            git commit -m "每日更新：$(date +'%Y-%m-%d %H:%M')"
+            git push
+          fi
+
+      - name: 准备 Pages 站点（统一命名为 index.html）
+        run: |
+          mkdir -p _site
+          cp 安全生产法规标准工作台_网页版.html _site/index.html
+
+      - name: 配置 Pages
+        uses: actions/configure-pages@v5
+
+      - name: 上传站点
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: _site
+
+      - name: 发布
+        id: deployment
+        uses: actions/deploy-pages@v4
