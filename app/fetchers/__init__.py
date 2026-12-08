@@ -5,12 +5,14 @@ from app.fetchers.base import BaseFetcher, FetchResult, RawItem
 from app.fetchers.hbba_std import HbbaStdFetcher
 from app.fetchers.mem_tzgg import MemTzggFetcher
 from app.fetchers.mem_zcfg import MemZcfgFetcher
+from app.fetchers.npc_law import NpcLawFetcher
 from app.fetchers.openstd_gb import OpenstdGbFetcher
 
 REGISTRY: dict[str, type[BaseFetcher]] = {
     "mem_list": MemTzggFetcher,
     "mem_tzgg": MemTzggFetcher,
     "mem_zcfg": MemZcfgFetcher,
+    "npc_law": NpcLawFetcher,
     "openstd_gb": OpenstdGbFetcher,
     "hbba_json": HbbaStdFetcher,
     "hbba_std": HbbaStdFetcher,
@@ -27,5 +29,5 @@ def build_fetcher(source_row: dict) -> BaseFetcher:
 
 __all__ = [
     "REGISTRY", "build_fetcher", "BaseFetcher", "FetchResult", "RawItem",
-    "MemTzggFetcher", "MemZcfgFetcher", "OpenstdGbFetcher", "HbbaStdFetcher",
+    "MemTzggFetcher", "MemZcfgFetcher", "NpcLawFetcher", "OpenstdGbFetcher", "HbbaStdFetcher",
 ]
