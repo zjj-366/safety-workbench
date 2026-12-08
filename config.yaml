@@ -52,8 +52,8 @@ static_build:
   enabled: true
   # 输出文件（相对项目根目录）
   output: "安全生产法规标准工作台_网页版.html"
-  # 无新增/更新时是否也重建（true = 每天刷新一次快照时间）
-  rebuild_always: false
+  # 无新增/更新时是否也重建（true = 每次抓取都刷新快照时间，手动更新后网页时间立刻变化）
+  rebuild_always: true
 
 analysis:
   # 相关性过滤阈值，低于该分数不入库
