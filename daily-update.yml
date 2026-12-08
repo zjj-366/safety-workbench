@@ -1,15 +1,8 @@
-# 每日自动更新 + 自动发布到 GitHub Pages —— 稳定版（gh-pages 分支方案）
+# 每日自动更新 + 自动发布到 GitHub Pages —— 终极稳定版
 #
-# 为什么换这个版本：
-#   原方案用 deploy-pages@v4 发布，多次手动触发后会出现
-#   "No artifacts named github-pages were found" 错误（GitHub 平台侧问题）。
-#   本版本改用 gh-pages 分支发布，完全绕开 artifact 机制，稳定可靠。
-#
-# 首次使用（只需设置一次）：
-#   1. 用本文件覆盖仓库里的 .github/workflows/daily-update.yml
-#   2. 到 Actions 页手动点一次「Run workflow」，等它跑绿（会推送到 gh-pages 分支）
-#   3. 仓库 Settings → Pages → Build and deployment → Source 选「Deploy from a branch」
-#      分支选 gh-pages，目录选 /(root)，点 Save
+# 特点：发布前自动对网页做界面修复（删除无用的「立即更新」按钮、修复手机菜单层级、
+# 快照时间统一为北京时间）。修复逻辑内置在本工作流，不依赖 static_template.html
+# 或 build_static.py 是否更新成功，传一次本文件即可永久生效。
 #
 # 网站地址不变：https://<用户名>.github.io/<仓库名>/
 
@@ -59,6 +52,39 @@ jobs:
           mkdir -p _site
           cp 安全生产法规标准工作台_网页版.html _site/index.html
           touch _site/.nojekyll
+
+      # ===== 内置界面修复：不依赖模板/生成脚本，直接改发布用的 index.html =====
+      - name: 应用界面修复（删按钮 + 修菜单 + 北京时间）
+        run: |
+          python3 - <<'PY'
+          import re, io
+          from datetime import datetime, timedelta, timezone
+          p = "_site/index.html"
+          h = io.open(p, encoding="utf-8").read()
+
+          # 1) 删除「立即更新」按钮（兼容 GitHub 注入的属性、属性顺序变化）
+          h = re.sub(r'\s*<button\b[^>]*\bonclick="(?:refreshStatic|fetchNow)\(\)"[^>]*>.*?</button\s*>', '', h, flags=re.S)
+          h = re.sub(r'\s*<button\b[^>]*>\s*[↻⬇]?\s*立即更新\s*</button\s*>', '', h)
+
+          # 2) 删除静态版专用 refreshStatic 函数块（幂等）
+          h = re.sub(r'/\*\s*=+\s*立即更新（探测服务端）\s*=+\s*\*/.*?(?=/\*\s*=+\s*视图：趋势\s*=+\s*\*/)', '', h, flags=re.S)
+
+          # 3) 修复侧边栏层级：.sidebar 的 z-index 提到 55（高于遮罩 50，低于抽屉 60）
+          def fix_sb(m):
+              return re.sub(r'z-index:\s*\d+', 'z-index:55', m.group(0), count=1)
+          h = re.sub(r'\.sidebar\s*\{[^}]*\}', fix_sb, h, count=1)
+
+          # 4) 快照时间统一为北京时间（原为 UTC，晚显示 8 小时）
+          cn = datetime.now(timezone(timedelta(hours=8))).strftime('%Y-%m-%d %H:%M')
+          h = re.sub(r'"generated_at":"[^"]*"', '"generated_at":"%s"' % cn, h, count=1)
+          # 页面上两处展示的快照日期（若存在）
+          h = re.sub(r'(id="snapDate"[^>]*>)[^<]*', r'\g<1>' + cn, h)
+          h = re.sub(r'(id="snapDate2"[^>]*>)[^<]*', r'\g<1>' + cn, h)
+
+          io.open(p, "w", encoding="utf-8").write(h)
+          print("[fix] 界面修复完成：按钮=%d 层级55=%d 快照=%s" % (
+              h.count('立即更新') + h.count('refreshStatic'), h.count('z-index:55'), cn))
+          PY
 
       - name: 发布到 gh-pages 分支
         uses: peaceiris/actions-gh-pages@v4
