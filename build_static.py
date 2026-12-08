@@ -12,6 +12,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import re
 import sqlite3
 import sys
 from datetime import datetime, timedelta, timezone
@@ -119,9 +120,41 @@ def js_safe(s: str) -> str:
              .replace("\u2028", "\\u2028").replace("\u2029", "\\u2029"))
 
 
+def _apply_ui_fixes(tpl: str) -> str:
+    """对任意版本模板强制套用界面修复，避免依赖模板文件是否更新成功。
+
+    1) 侧边栏层级必须高于遮罩层(z-index 50)，否则手机上菜单发暗且点不动。
+    2) 静态版移除「立即更新」按钮及其后端探测函数（静态版没有后端，点了无用）。
+    幂等：重复执行不会破坏已修复的模板。
+    """
+    # 1) 侧边栏层级：把 .sidebar 规则里的 z-index:40(或更低)统一提到 55
+    def _fix_sidebar(m: re.Match) -> str:
+        block = m.group(0)
+        return re.sub(r"z-index:\s*\d+", "z-index:55", block, count=1)
+
+    tpl = re.sub(r"\.sidebar\s*\{[^}]*\}", _fix_sidebar, tpl, count=1)
+
+    # 2) 删除顶部「立即更新」按钮
+    #    GitHub 上传会给标签注入 data-page-node-id 属性和 HTML 注释，
+    #    所以这里按 onclick 属性定位整个 <button>...</button>，不限制属性顺序与内容。
+    tpl = re.sub(
+        r'\s*<button\b[^>]*\bonclick="(?:refreshStatic|fetchNow)\(\)"[^>]*>.*?</button\s*>',
+        "", tpl, flags=re.S,
+    )
+    #    兜底：清掉可能残留的按钮内文字
+    tpl = re.sub(r'\s*<button\b[^>]*>\s*[↻⬇]?\s*立即更新\s*</button\s*>', "", tpl)
+    # 3) 删除静态版专用的 refreshStatic 函数块（幂等）
+    tpl = re.sub(
+        r"/\*\s*=+\s*立即更新（探测服务端）\s*=+\s*\*/.*?(?=/\*\s*=+\s*视图：趋势\s*=+\s*\*/)",
+        "", tpl, flags=re.S,
+    )
+    return tpl
+
+
 def build(db_path: Path, out_path: Path) -> Path:
     data = export_data(db_path)
     tpl = TEMPLATE.read_text(encoding="utf-8")
+    tpl = _apply_ui_fixes(tpl)
     payload = json.dumps(data, ensure_ascii=False, separators=(",", ":"))
     html = tpl.replace("__SAFETY_DATA_JSON__", js_safe(payload))
     out_path.parent.mkdir(parents=True, exist_ok=True)
