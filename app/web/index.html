@@ -1,11 +1,10 @@
 <!DOCTYPE html>
-<html data-page-node-id="WSLePAAj4PJxyfBqYxYSuh" lang="zh-CN">
-<head data-page-node-id="yGfzxlVqqUYPq4QPtk3PvA">
-<script data-page-node-id="aLdh79BXorHZ8rWo0M2BCS" src="/page/page_comm/inject.js"></script>
-<meta data-page-node-id="nvoSFNS0319iyRbw7O8Na6" charset="UTF-8">
-<meta data-page-node-id="1FSPsaDjJtnWPjT2H1WCBt" content="width=device-width, initial-scale=1.0, viewport-fit=cover" name="viewport">
-<title data-page-node-id="3KHje8uD9Bloyw92ME7PkG" data-pnid-children="jTioZnoJAwH8TloABz0nAy">安全生产法规标准每日更新工作台</title>
-<style data-page-node-id="2ShCd6rxGYb9VjddGA7pbZ" data-pnid-children="msX68Ff6aKefrHxF2XYvHz">
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>安全生产法律法规标准每日更新工作台</title>
+<style>
 :root{
   --bg:#f4f6f9; --panel:#ffffff; --ink:#1f2733; --muted:#6b7785; --line:#e6eaf0;
   --brand:#d8392b; --brand-soft:#fdecea; --blue:#2563eb; --blue-soft:#eaf1ff;
@@ -28,7 +27,7 @@ input,select,textarea{font-family:inherit;font-size:14px}
 /* ---------- 侧边栏（桌面） ---------- */
 .sidebar{
   width:var(--sidebar-w); flex:0 0 var(--sidebar-w); background:var(--panel);
-  border-right:1px solid var(--line); position:fixed; inset:0 auto 0 0; z-index:40;
+  border-right:1px solid var(--line); position:fixed; inset:0 auto 0 0; z-index:55;
   display:flex; flex-direction:column;
 }
 .sidebar .brand{padding:18px 18px 14px;border-bottom:1px solid var(--line)}
@@ -55,6 +54,12 @@ input,select,textarea{font-family:inherit;font-size:14px}
 .topbar .spacer{flex:1}
 .topbar .pill{font-size:11.5px;color:var(--muted);background:#f0f2f6;padding:5px 10px;border-radius:999px;white-space:nowrap}
 .topbar .pill b{color:var(--ink)}
+/* 字体大小控制 */
+.fontctl{display:inline-flex;align-items:center;gap:1px;background:#f0f2f6;border-radius:9px;padding:2px;flex:0 0 auto}
+.fontctl button{border:none;background:transparent;width:26px;height:26px;border-radius:7px;font-weight:800;font-size:13px;color:var(--ink);line-height:1;padding:0}
+.fontctl button:hover{background:#e2e6ec}
+.fontctl button:disabled{opacity:.35;cursor:default}
+.fontctl .fpct{min-width:40px;text-align:center;font-size:11px;color:var(--muted);font-weight:700;cursor:pointer;user-select:none}
 .content{padding:18px; max-width:1180px; width:100%; margin:0 auto}
 
 /* ---------- 卡片/网格 ---------- */
@@ -213,55 +218,60 @@ hr.sep{border:none;border-top:1px solid var(--line);margin:14px 0}
 .fade{animation:fade .25s} @keyframes fade{from{opacity:0;transform:translateY(4px)}to{opacity:1}}
 </style>
 </head>
-<body data-page-node-id="H2PR1Drcoi253DWLCKOkkA">
-<div data-page-node-id="tihfz7CTJ5v1Qawz6PtXHw" class="app">
-  <!--pnid:YLnfexveXFcs2d80XfLIGz--><!-- 侧边栏 -->
-  <aside data-page-node-id="2sYjZ0MlHA5GykO0V4bTSk" class="sidebar" id="sidebar">
-    <div data-page-node-id="1otl3HGMX5mE37V4zOKR8r" class="brand">
-      <div data-page-node-id="NXv92Nh1G7Py4cWuVIc2Mr" class="t"><!--pnid:XApRVnEpApRyzIqoiy0cwO-->🛡️ 安全生产工作台</div>
-      <div data-page-node-id="htTxGlweXT9YuCDDSYTmri" class="s"><!--pnid:BhKZh2A7wNSd69ACIeTqCt-->法规·标准·规范 每日更新</div>
+<body>
+<div class="app">
+  <!-- 侧边栏 -->
+  <aside class="sidebar" id="sidebar">
+    <div class="brand">
+      <div class="t">🛡️ 安全生产法律法规工作台</div>
+      <div class="s">法规·标准·规范 每日更新</div>
     </div>
-    <nav data-page-node-id="zd3koez1lQeyHERAVqi9Q6" class="nav" id="nav">
-      <a data-page-node-id="LqiWYZ3lOUrTPfxUZ2SLjJ" data-view="dashboard"><span data-page-node-id="gZiQbyngPoOaMIIcife89x" class="ic"><!--pnid:DggM9D83gps5ziodoQ2Yc2-->📊</span><!--pnid:ijcUY6DAEPVBKihny2Vq7Y-->每日更新</a>
-      <a data-page-node-id="IO8J7Ce69vm5H3naQYPOW7" data-view="docs"><span data-page-node-id="wzlu7O1VttAkbL3RVjWf1x" class="ic"><!--pnid:nRGPrdxN44KgF0gz7bHsUS-->📚</span><!--pnid:cu0SnVritX3pE2OadYElKS-->知识库检索</a>
-      <a data-page-node-id="qnhpR3e3Go9QCjTdATQUMy" data-view="laws"><span data-page-node-id="YoToXyqX5vadUY6pNowzji" class="ic"><!--pnid:ZBxytfw8WmQiFa85QB6ukc-->⚖️</span><!--pnid:Xg2Z7ZKPy8RZQZkK4FJlyU-->法律库</a>
-      <a data-page-node-id="6hY6TxnSatILkFXgxhTjZo" data-view="standards"><span data-page-node-id="4FGhA013ntrX9fvGU8lZPg" class="ic"><!--pnid:Uo54taMq5EFcwAxsLZd9eT-->📐</span><!--pnid:MCOhcGTkCoW6KyD8mObayb-->标准库</a>
-      <a data-page-node-id="ALBd3JChlQzhtOrsol12TK" data-view="topics"><span data-page-node-id="iiN2mV17nWhv0c0ZISwhTK" class="ic"><!--pnid:vLagLxmkFqXzKmNRI0XlGj-->🎯</span><!--pnid:Q57BzVndDfKMoUs4L7b5YH-->专题提取</a>
-      <a data-page-node-id="QxdajJJDP5evFHSbzXGv7s" data-view="trends"><span data-page-node-id="biq6EmWuo37CXogwi6Fm4V" class="ic"><!--pnid:ro6mv4IUeF2dxym9jPdiYf-->📈</span><!--pnid:0o2UlIzRJNCSTnmR2teWir-->趋势分析</a>
-      <a data-page-node-id="rl5srcPD4A4Oq2F7Ja7WvA" data-view="ledger"><span data-page-node-id="UjAZedw1ezO0ruUanmIvQG" class="ic"><!--pnid:U17wiItpp4vI3oyKlEEImW-->🗂️</span><!--pnid:Lpchh5sZYytPqderILt0kB-->合规台账</a>
-      <a data-page-node-id="3xNCa1vQOaoJE1dYHd93zm" data-view="sources"><span data-page-node-id="bqzb6RUwiLEX1qQkFSf0xN" class="ic"><!--pnid:Dvm4rizmzYJuM4Gh5Ig4v4-->⚙️</span><!--pnid:2oy5PeKcXQJHM6T0Z9xaAB-->源与抓取</a>
+    <nav class="nav" id="nav">
+      <a data-view="dashboard"><span class="ic">📊</span>每日更新</a>
+      <a data-view="docs"><span class="ic">📚</span>知识库检索</a>
+      <a data-view="laws"><span class="ic">⚖️</span>法律库</a>
+      <a data-view="standards"><span class="ic">📐</span>标准库</a>
+      <a data-view="topics"><span class="ic">🎯</span>专题提取</a>
+      <a data-view="trends"><span class="ic">📈</span>趋势分析</a>
+      <a data-view="ledger"><span class="ic">🗂️</span>合规台账</a>
+      <a data-view="sources"><span class="ic">⚙️</span>源与抓取</a>
     </nav>
-    <div data-page-node-id="aRCDP7bxuXVVHbIuhbhc06" class="foot" id="sideFoot"><!--pnid:EoBEMVP0zdPKxpC3ChWcZW-->本地规则引擎 · 数据每日自动更新</div>
+    <div class="foot" id="sideFoot">本地规则引擎 · 数据每日自动更新</div>
   </aside>
 
-  <!--pnid:oWVEEBnyW2igaCvP4OM1dj--><!-- 主区 -->
-  <div data-page-node-id="VMRtFWwPetG1WvV6vG1x9h" class="main">
-    <header data-page-node-id="6fiZ3rJRufY8RXjBvoAE5X" class="topbar">
-      <button data-page-node-id="bekkwZdyvwf6hzFC8kztDG" aria-label="菜单" class="ham" id="ham"><!--pnid:qyvds35sJnM62eARjHH3mA-->☰</button>
-      <h1 data-page-node-id="Yu0zvnvTjYRxb7DWR6rdMQ" id="viewTitle"><!--pnid:ruj6WgbXbfG1GhuPGCEBPB-->每日更新</h1>
-      <div data-page-node-id="zUB2q8NoNMEGFhFgnf07Lo" class="spacer"></div>
-      <span data-page-node-id="axOG0LTlbF1c6TQSXvwsFo" class="pill" id="fetchPill"><!--pnid:CdLos7Jrn75EZO9xS9vUwp-->抓取：加载中…</span>
-      <button data-page-node-id="XkdHO9Xh3GIweN9uHT9yTc" class="btn sm primary" onclick="fetchNow()" style="margin-left:8px; white-space:nowrap"><!--pnid:rABcwwAtWGhixUaBAGQmxh-->⬇ 立即更新</button>
+  <!-- 主区 -->
+  <div class="main">
+    <header class="topbar">
+      <button class="ham" id="ham" aria-label="菜单">☰</button>
+      <h1 id="viewTitle">每日更新</h1>
+      <div class="spacer"></div>
+      <div class="fontctl" aria-label="字体大小">
+        <button id="fontMinus" title="缩小字体" aria-label="缩小字体">A−</button>
+        <span class="fpct" id="fontPct" title="点击恢复默认" style="cursor:pointer">100%</span>
+        <button id="fontPlus" title="放大字体" aria-label="放大字体">A+</button>
+      </div>
+      <span class="pill" id="fetchPill">抓取：加载中…</span>
+      <button class="btn sm primary" style="margin-left:8px;white-space:nowrap" onclick="fetchNow()">⬇ 立即更新</button>
     </header>
-    <main data-page-node-id="NIndSMYFv42CKrhLCqnSN1" class="content" id="view"></main>
+    <main class="content" id="view"></main>
   </div>
 
-  <!--pnid:QWnuAiC2K8O8936cIURDR6--><!-- 手机底栏 -->
-  <nav data-page-node-id="IYP89LwMImdHa7tjDEKJ5d" class="bottomnav" id="bottomnav">
-    <a data-page-node-id="H1F1yso7pcDoFBU9kstwYV" data-view="dashboard"><span data-page-node-id="UOm5sVD5GhZKv2hBQLBdb6" class="ic"><!--pnid:1C7KStvUhCXwptlXNmFV1J-->📊</span><!--pnid:a3AfvWrGRPbhbpU7RWbh0N-->更新</a>
-    <a data-page-node-id="8DGdA3OsYGu4T2f09sjdzw" data-view="docs"><span data-page-node-id="3yuMmsO7vtpBeIPxpMN7iE" class="ic"><!--pnid:XrG4D0K5pM69ZMYV8tRRy1-->📚</span><!--pnid:qfWjwh9VuQp5Fq836EJCdo-->知识库</a>
-    <a data-page-node-id="e84U04SQ8gkc5rYQStVWHj" data-view="topics"><span data-page-node-id="sMGgvlXVIyUJPFsywh77VC" class="ic"><!--pnid:9DFsZmhao80ZMmEh5RX2zy-->🎯</span><!--pnid:JzEMwNEsIRkZTSlTjiBgDA-->专题</a>
-    <a data-page-node-id="lbBSpYzwyKUgI32cwX2ygF" data-view="trends"><span data-page-node-id="6dFti8OxZBiPCCxyD6JkVv" class="ic"><!--pnid:MIOftvVUqMFYpQ8zJ0yoY8-->📈</span><!--pnid:vUcIUdc7P1cOSJO3NTSfZz-->趋势</a>
-    <a data-page-node-id="e5uh2HZ1GwrUz8gevyByGB" data-view="ledger"><span data-page-node-id="Sy5VfEABAroiwQekbkzFL0" class="ic"><!--pnid:KWqy1bJfo15uTK1POtRxhe-->🗂️</span><!--pnid:8eUpfprNcg76rwYLfmikt5-->台账</a>
-    <a data-page-node-id="M5cdouqQVEbvWkSZI4A2Al" data-view="sources"><span data-page-node-id="S08q9ZLxBimovHJ2V9vNxo" class="ic"><!--pnid:tsJijZvLBK3zzibRGzF6Ti-->⚙️</span><!--pnid:FkFHl0sYKl9Sht16YcI4Wm-->源</a>
+  <!-- 手机底栏 -->
+  <nav class="bottomnav" id="bottomnav">
+    <a data-view="dashboard"><span class="ic">📊</span>更新</a>
+    <a data-view="docs"><span class="ic">📚</span>知识库</a>
+    <a data-view="topics"><span class="ic">🎯</span>专题</a>
+    <a data-view="trends"><span class="ic">📈</span>趋势</a>
+    <a data-view="ledger"><span class="ic">🗂️</span>台账</a>
+    <a data-view="sources"><span class="ic">⚙️</span>源</a>
   </nav>
 </div>
 
-<div data-page-node-id="BBYn0gywFnDKGW9viqNTBw" class="backdrop" id="backdrop"></div>
-<div data-page-node-id="6uiWlj3X7c3nzYNc46kg8n" class="drawer" id="drawer"><div data-page-node-id="zO0vlTu7DMoYArs5VTsuUG" class="dh"><h3 data-page-node-id="17Tg5dOGuqp9UZzwukaSiE" id="drawerTitle"><!--pnid:GSJovXduUu0i3BVNNEtuXL-->详情</h3><button data-page-node-id="ymgBNmf8RzjqRW4B5cFb1C" class="x" id="drawerX"><!--pnid:S4Kh8EHe7Fkmr60YtEF5Yq-->✕</button></div><div data-page-node-id="T6dmkjb4LNoihrrNG4kIJw" class="db" id="drawerBody"></div><div data-page-node-id="2OdD9waoJISZODkXnKVhGf" class="acts" id="drawerActs"></div></div>
-<div data-page-node-id="8ZCjZiPnZODeXyJczjbQr9" class="toast" id="toast"></div>
+<div class="backdrop" id="backdrop"></div>
+<div class="drawer" id="drawer"><div class="dh"><h3 id="drawerTitle">详情</h3><button class="x" id="drawerX">✕</button></div><div class="db" id="drawerBody"></div><div class="acts" id="drawerActs"></div></div>
+<div class="toast" id="toast"></div>
 
-<script data-page-node-id="mAQeZu3ERASInv9HL4jkpe" data-pnid-children="b3CXxc1ZOp4MIHQ7P9KQ39">
+<script>
 "use strict";
 /* ============ 通用工具 ============ */
 const $=(s,r=document)=>r.querySelector(s); const $$=(s,r=document)=>[...r.querySelectorAll(s)];
@@ -274,6 +284,29 @@ async function api(path,opts){const r=await fetch(path,opts);const ct=r.headers.
   if(ct.includes("application/json"))return r.json();
   return r.blob();}
 function riskClass(r){return r==="高"?"b-risk-high":r==="中"?"b-risk-mid":"b-risk-low";}
+
+/* ============ 字体大小（全局缩放，仅作用于正文内容） ============ */
+const FONT_LEVELS=[0.85,1,1.15,1.3,1.5,1.75];
+let fontIdx=(()=>{try{const v=JSON.parse(localStorage.getItem("safety_font_idx"));return Number.isInteger(v)&&v>=0&&v<FONT_LEVELS.length?v:1;}catch(e){return 1;}})();
+function applyFontScale(save){
+  const scale=FONT_LEVELS[fontIdx];
+  const view=$("#view"); if(view) view.style.zoom=scale;
+  const db=$("#drawerBody"); if(db) db.style.zoom=scale;
+  const pct=Math.round(scale*100)+"%";
+  const label=$("#fontPct"); if(label) label.textContent=pct;
+  const minus=$("#fontMinus"), plus=$("#fontPlus");
+  if(minus) minus.disabled=(fontIdx<=0);
+  if(plus) plus.disabled=(fontIdx>=FONT_LEVELS.length-1);
+  if(save){try{localStorage.setItem("safety_font_idx",JSON.stringify(fontIdx));}catch(e){}}
+}
+function initFontCtl(){
+  const minus=$("#fontMinus"), plus=$("#fontPlus"), label=$("#fontPct");
+  if(minus) minus.onclick=()=>{if(fontIdx>0){fontIdx--;applyFontScale(true);toast("字体已缩小至 "+Math.round(FONT_LEVELS[fontIdx]*100)+"%");}};
+  if(plus) plus.onclick=()=>{if(fontIdx<FONT_LEVELS.length-1){fontIdx++;applyFontScale(true);toast("字体已放大至 "+Math.round(FONT_LEVELS[fontIdx]*100)+"%");}};
+  if(label) label.onclick=()=>{fontIdx=1;applyFontScale(true);toast("字体已恢复默认 100%");};
+  applyFontScale(false);
+}
+initFontCtl();
 /* 文档类型 → 中文名（图表与徽章统一口径） */
 const TYPE_NAME={notice:"通知公告",gb_t:"国家标准",draft:"征求意见稿",rule:"部门规章",law:"法律法规",gb:"国家标准",hb:"行业标准",std:"标准",standard:"标准"};
 function dl(blob,name){const u=URL.createObjectURL(blob);const a=document.createElement("a");a.href=u;a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(u),4000);}

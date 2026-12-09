@@ -14,7 +14,7 @@ except ImportError:  # pragma: no cover
 ROOT = Path(__file__).resolve().parent.parent
 
 _DEFAULTS: dict[str, Any] = {
-    "app": {"name": "安全生产法规标准工作台", "host": "0.0.0.0", "port": 8000, "access_token": ""},
+    "app": {"name": "安全生产法律法规标准工作台", "host": "0.0.0.0", "port": 8000, "access_token": ""},
     "database": {"path": "data/app.db"},
     "storage": {"snapshot_dir": "data/snapshots", "export_dir": "data/exports"},
     "fetch": {
