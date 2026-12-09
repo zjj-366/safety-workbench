@@ -146,14 +146,17 @@ POSTER_HTML = """<!DOCTYPE html><html lang="zh-CN"><head><meta charset="UTF-8">
   .qrtxt{flex:1}
   .scan{font-size:25px;font-weight:800;color:#1F2733;line-height:1.35}
   .scan em{color:#D8392B;font-style:normal}
+  .rec{display:inline-block;margin-top:13px;background:#EAF1FF;color:#2563EB;font-size:15px;font-weight:800;
+       padding:8px 15px;border-radius:10px;letter-spacing:.3px}
   .url{font-size:14.5px;color:#6B7785;background:#F4F6F9;border:1px solid #E6EAF0;border-radius:9px;
        padding:9px 12px;margin-top:13px;word-break:break-all;font-family:ui-monospace,Menlo,Consolas,monospace}
   .tips{margin-top:15px;font-size:14px;color:#6B7785;line-height:1.85}
   .foot{margin:22px 26px 0;background:#1F2733;color:#C9D2DE;border-radius:14px;padding:20px 24px;font-size:13.5px;line-height:1.9}
   .foot b{color:#fff}
-  .steps div{display:flex;gap:11px;margin-top:9px;font-size:14px;color:#3A4452}
-  .steps b{background:#EAF1FF;color:#2563EB;width:22px;height:22px;border-radius:6px;
+  .steps div{display:flex;gap:11px;margin-top:12px;font-size:14px;color:#3A4452;line-height:1.7}
+  .steps>div>b:first-child{background:#EAF1FF;color:#2563EB;width:22px;height:22px;border-radius:6px;
            font-size:12.5px;display:inline-flex;align-items:center;justify-content:center;flex:0 0 auto}
+  .steps b.hl{color:#D8392B;display:inline;white-space:nowrap}
 </style></head><body><div class="wrap">
   <div class="hd">
     <div class="ic">🛡️</div>
@@ -184,8 +187,9 @@ POSTER_HTML = """<!DOCTYPE html><html lang="zh-CN"><head><meta charset="UTF-8">
       <div class="qr"><img src="data:image/png;base64,__QRB64__"></div>
       <div class="qrtxt">
         <div class="scan">扫一扫<br><em>手机直接打开工作台</em></div>
+        <div class="rec">💻 推荐电脑端打开，体验更佳</div>
         <div class="url">__URL__</div>
-        <div class="tips">无需安装 APP，<b style="color:#1F2733">微信 / 钉钉 / 浏览器</b>扫码均可直接打开；<br>手机需与工作台在同一网络（或已部署公网）。</div>
+        <div class="tips">__TIPS__</div>
       </div>
     </div>
   </div>
@@ -193,9 +197,9 @@ POSTER_HTML = """<!DOCTYPE html><html lang="zh-CN"><head><meta charset="UTF-8">
   <div class="card">
     <div class="sec-t"><i></i>没有服务器也能用</div>
     <div class="steps">
-      <div><b>1</b><span>把「安全生产法规标准工作台_网页版.html」直接发给同事，双击即可打开（数据已内置，离线可用）</span></div>
-      <div><b>2</b><span>需要每日自动更新：运行 <b style="background:#FDECEA;color:#D8392B;padding:1px 6px;border-radius:4px">python run.py</b>，再把海报上的网址换成你的内网 IP 重新生成本海报</span></div>
-      <div><b>3</b><span>换 IP 后重新生成海报：运行 tools 目录下的 make_poster.py 脚本，把 --url 参数换成你的内网地址即可</span></div>
+      <div><b>1</b><span>扫码打开的是<b class="hl">云端每天自动更新</b>的版本：每天 07:30 抓取官方源并重建，打开即看最新快照</span></div>
+      <div><b>2</b><span>也可把「安全生产法规标准工作台_网页版.html」直接发给同事，双击离线打开（数据内置，不联网也能看，但不会自动更新）</span></div>
+      <div><b>3</b><span>想立即刷新到最新：到 GitHub 仓库 Actions 页点一次「Run workflow」，几分钟后重新打开即可</span></div>
     </div>
   </div>
 
@@ -242,10 +246,14 @@ def _measure_height(html: str, width: int) -> int:
 
 
 def build_poster(url: str, qr_png: Path, out_png: Path, *, title: str, subtitle: str,
-                 snap: str, count: int, width: int = 750) -> Path:
+                 snap: str, count: int, width: int = 750, tips: str = "") -> Path:
+    if not tips:
+        tips = ("无需安装 APP，<b style=\"color:#1F2733\">微信 / 钉钉 / 浏览器</b>扫码均可直接打开；<br>"
+                "手机需与工作台在同一网络（或已部署公网）。")
     html = (POSTER_HTML
             .replace("__QRB64__", _b64(qr_png))
             .replace("__URL__", url)
+            .replace("__TIPS__", tips)
             .replace("__TITLE__", title)
             .replace("__SUBTITLE__", subtitle)
             .replace("__SNAP__", (snap or "")[:10] or "—")
@@ -253,6 +261,61 @@ def build_poster(url: str, qr_png: Path, out_png: Path, *, title: str, subtitle:
     # 先实测内容高度（含少量余量），再按实际高度截图，防止底部被裁
     h = _measure_height(html, width) or 1240
     _render(html, out_png, width, h + 80)
+    return out_png
+
+
+# 简化版海报：标题 + 大二维码 + 一句话，适合打印张贴 / 发群
+SIMPLE_POSTER_HTML = """<!DOCTYPE html><html lang="zh-CN"><head><meta charset="UTF-8">
+<style>
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{width:750px;font-family:-apple-system,"PingFang SC","Microsoft YaHei","Noto Sans CJK SC",sans-serif;
+       background:#F4F6F9;color:#1F2733}
+  .card{background:#fff;margin:30px 32px;border-radius:22px;overflow:hidden;
+        box-shadow:0 6px 24px rgba(16,24,40,.10)}
+  .hd{background:linear-gradient(135deg,#1F2733 0%,#2E3A4B 55%,#5B2733 100%);
+      padding:40px 40px 36px;color:#fff;text-align:center}
+  .hd .ic{font-size:48px;line-height:1}
+  .hd h1{font-size:38px;font-weight:800;margin-top:14px;letter-spacing:1px;line-height:1.35}
+  .hd .sub{font-size:18px;color:#C9D2DE;margin-top:13px}
+  .body{padding:36px 40px 42px;text-align:center}
+  .qr{width:390px;height:390px;margin:0 auto;border:2px solid #E6EAF0;border-radius:18px;
+      padding:12px;background:#fff}
+  .qr img{width:100%;height:100%;display:block}
+  .scan{font-size:27px;font-weight:800;margin-top:26px}
+  .scan em{color:#D8392B;font-style:normal}
+  .rec{display:inline-block;margin-top:18px;background:#EAF1FF;color:#2563EB;font-size:17px;font-weight:800;
+       padding:10px 20px;border-radius:11px;letter-spacing:.3px}
+  .url{font-size:16px;color:#6B7785;background:#F4F6F9;border:1px solid #E6EAF0;border-radius:10px;
+       padding:11px 14px;margin-top:16px;word-break:break-all;font-family:ui-monospace,Menlo,Consolas,monospace}
+  .tip{font-size:16px;color:#8A95A3;margin-top:18px;line-height:1.7}
+</style></head><body>
+<div class="card">
+  <div class="hd">
+    <div class="ic">🛡️</div>
+    <h1>__TITLE__</h1>
+    <div class="sub">__SUBTITLE__</div>
+  </div>
+  <div class="body">
+    <div class="qr"><img src="data:image/png;base64,__QRB64__"></div>
+    <div class="scan">扫一扫 · <em>手机直接打开工作台</em></div>
+    <div class="rec">💻 推荐电脑端打开，体验更佳</div>
+    <div class="url">__URL__</div>
+    <div class="tip">__TIP__</div>
+  </div>
+</div>
+</body></html>"""
+
+
+def build_simple_poster(url: str, qr_png: Path, out_png: Path, *, title: str,
+                        subtitle: str, tip: str, width: int = 750) -> Path:
+    html = (SIMPLE_POSTER_HTML
+            .replace("__QRB64__", _b64(qr_png))
+            .replace("__URL__", url)
+            .replace("__TITLE__", title)
+            .replace("__SUBTITLE__", subtitle)
+            .replace("__TIP__", tip))
+    h = _measure_height(html, width) or 900
+    _render(html, out_png, width, h + 160)
     return out_png
 
 
@@ -276,9 +339,12 @@ def main() -> None:
     ap.add_argument("--html", default=str(DEFAULT_HTML), help="网页版 HTML（用于读取数据快照信息）")
     ap.add_argument("--out", default=str(ROOT / "工作台扫码海报.png"), help="海报输出路径")
     ap.add_argument("--qr-out", default=str(ROOT / "工作台二维码.png"), help="二维码输出路径")
-    ap.add_argument("--title", default="安全生产法规标准\n每日更新工作台")
+    ap.add_argument("--title", default="安全生产法律法规标准\n每日更新工作台")
     ap.add_argument("--subtitle", default="自动整理法规 / 标准 / 规范更新，分析出台动因，<br>提炼每周重心——为合规台账与迎检而生")
     ap.add_argument("--qr-only", action="store_true", help="只生成二维码")
+    ap.add_argument("--simple", action="store_true", help="生成简化版海报（标题+二维码+一句话）")
+    ap.add_argument("--simple-out", default=str(ROOT / "工作台扫码海报_简化版.png"),
+                    help="简化版海报输出路径")
     args = ap.parse_args()
 
     raw = args.url.strip()
@@ -297,14 +363,42 @@ def main() -> None:
     qr_path = Path(args.qr_out)
     make_qr(url, qr_path)
 
+    if kind in ("public",):
+        tips = ("无需安装 APP，<b style=\"color:#1F2733\">微信 / 钉钉 / 浏览器</b>扫码均可直接打开；<br>"
+                "<b style=\"color:#1F2733\">已部署公网，任何网络下都能打开，数据每天 07:30 自动更新。</b>")
+    elif kind == "lan":
+        tips = ("无需安装 APP，<b style=\"color:#1F2733\">微信 / 钉钉 / 浏览器</b>扫码均可直接打开；<br>"
+                "手机需与电脑连<b style=\"color:#1F2733\">同一 WiFi</b>（局域网地址，公网打不开）。")
+    else:
+        tips = ("无需安装 APP，<b style=\"color:#1F2733\">微信 / 钉钉 / 浏览器</b>扫码均可直接打开；<br>"
+                "请确认手机能访问该地址（localhost / Docker 内网手机通常打不开）。")
+
     ok = verify_qr(qr_path, url)
     size = Image.open(qr_path).size
     print(f"[poster] 二维码 {qr_path.name} · {size[0]}x{size[1]} · 地址 {url} · 解码校验 {'通过' if ok else '未校验(opencv 不可用)'}")
 
-    if not args.qr_only:
+    if args.simple:
+        out = Path(args.simple_out)
+        if kind == "public":
+            tip = "微信 / 钉钉 / 浏览器扫码均可打开 · 已部署公网 · 每天 07:30 自动更新"
+        else:
+            tip = "微信 / 钉钉 / 浏览器扫码均可打开"
+        build_simple_poster(
+            url, qr_path, out,
+            title=args.title.replace("\n", "<br>"),
+            subtitle="法规 · 标准 · 规范 每日更新看板",
+            tip=tip,
+        )
+        if out.exists():
+            w, h = Image.open(out).size
+            print(f"[poster] 简化版海报 {out.name} · {w}x{h} · {out.stat().st_size/1024:.0f} KB")
+        else:
+            print("[poster] 海报生成失败（未找到 chromium？）", file=sys.stderr)
+            sys.exit(2)
+    elif not args.qr_only:
         out = Path(args.out)
         build_poster(url, qr_path, out, title=args.title.replace("\n", "<br>"),
-                     subtitle=args.subtitle, snap=snap, count=count)
+                     subtitle=args.subtitle, snap=snap, count=count, tips=tips)
         if out.exists():
             w, h = Image.open(out).size
             print(f"[poster] 海报 {out.name} · {w}x{h} · {out.stat().st_size/1024:.0f} KB")

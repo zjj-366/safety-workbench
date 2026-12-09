@@ -12,6 +12,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import re
 import sqlite3
 import sys
 from datetime import datetime, timedelta, timezone
@@ -100,7 +101,7 @@ def export_data(db_path: Path) -> dict:
         docs.append(doc)
 
     return {
-        "app": "安全生产法规标准工作台",
+        "app": "安全生产法律法规标准工作台",
         "generated_at": _now_cn().strftime("%Y-%m-%d %H:%M"),
         "doc_count": len(docs),
         "sources": [
@@ -119,9 +120,82 @@ def js_safe(s: str) -> str:
              .replace("\u2028", "\\u2028").replace("\u2029", "\\u2029"))
 
 
+def _apply_ui_fixes(tpl: str) -> str:
+    """对任意版本模板强制套用界面修复，避免依赖模板文件是否更新成功。
+
+    1) 侧边栏层级必须高于遮罩层(z-index 50)，否则手机上菜单发暗且点不动。
+    2) 静态版移除「立即更新」按钮及其后端探测函数（静态版没有后端，点了无用）。
+    幂等：重复执行不会破坏已修复的模板。
+    """
+    # 1) 侧边栏层级：把 .sidebar 规则里的 z-index:40(或更低)统一提到 55
+    def _fix_sidebar(m: re.Match) -> str:
+        block = m.group(0)
+        return re.sub(r"z-index:\s*\d+", "z-index:55", block, count=1)
+
+    tpl = re.sub(r"\.sidebar\s*\{[^}]*\}", _fix_sidebar, tpl, count=1)
+
+    # 2) 删除顶部「立即更新」按钮
+    #    GitHub 上传会给标签注入 data-page-node-id 属性和 HTML 注释，
+    #    所以这里按 onclick 属性定位整个 <button>...</button>，不限制属性顺序与内容。
+    tpl = re.sub(
+        r'\s*<button\b[^>]*\bonclick="(?:refreshStatic|fetchNow)\(\)"[^>]*>.*?</button\s*>',
+        "", tpl, flags=re.S,
+    )
+    #    兜底：清掉可能残留的按钮内文字
+    tpl = re.sub(r'\s*<button\b[^>]*>\s*[↻⬇]?\s*立即更新\s*</button\s*>', "", tpl)
+    # 3) 删除静态版专用的 refreshStatic 函数块（幂等）
+    tpl = re.sub(
+        r"/\*\s*=+\s*立即更新（探测服务端）\s*=+\s*\*/.*?(?=/\*\s*=+\s*视图：趋势\s*=+\s*\*/)",
+        "", tpl, flags=re.S,
+    )
+
+    # 4) 字体大小控件（幂等兜底注入）：即使模板文件未更新成功，构建出的网页也带放大/缩小。
+    font_css = (
+        ".fontctl{display:inline-flex;align-items:center;gap:1px;background:#f0f2f6;border-radius:9px;padding:2px;flex:0 0 auto}"
+        ".fontctl button{border:none;background:transparent;width:26px;height:26px;border-radius:7px;font-weight:800;font-size:13px;color:inherit;line-height:1;padding:0}"
+        ".fontctl button:hover{background:#e2e6ec}.fontctl button:disabled{opacity:.35;cursor:default}"
+        ".fontctl .fpct{min-width:40px;text-align:center;font-size:11px;opacity:.7;font-weight:700;cursor:pointer;user-select:none}"
+    )
+    font_html = (
+        '<div class="fontctl" aria-label="字体大小">'
+        '<button id="fontMinus" title="缩小字体" aria-label="缩小字体">A−</button>'
+        '<span class="fpct" id="fontPct" title="点击恢复默认" style="cursor:pointer">100%</span>'
+        '<button id="fontPlus" title="放大字体" aria-label="放大字体">A+</button></div>'
+    )
+    font_js = r"""
+/* ===== 字体大小（构建兜底注入，幂等） ===== */
+var FONT_LEVELS=[0.85,1,1.15,1.3,1.5,1.75];
+var fontIdx=1;try{var _fv=JSON.parse(localStorage.getItem("safety_font_idx"));if(Number.isInteger(_fv)&&_fv>=0&&_fv<FONT_LEVELS.length)fontIdx=_fv;}catch(e){}
+function applyFontScale(save){
+  var scale=FONT_LEVELS[fontIdx];
+  var view=document.querySelector("#view");if(view)view.style.zoom=scale;
+  var db=document.querySelector("#drawerBody");if(db)db.style.zoom=scale;
+  var label=document.querySelector("#fontPct");if(label)label.textContent=Math.round(scale*100)+"%";
+  var m=document.getElementById("fontMinus"),p=document.getElementById("fontPlus");
+  if(m)m.disabled=(fontIdx<=0);if(p)p.disabled=(fontIdx>=FONT_LEVELS.length-1);
+  if(save){try{localStorage.setItem("safety_font_idx",JSON.stringify(fontIdx));}catch(e){}}
+}
+(function initFontCtl(){
+  var m=document.getElementById("fontMinus"),p=document.getElementById("fontPlus"),l=document.getElementById("fontPct");
+  if(m)m.onclick=function(){if(fontIdx>0){fontIdx--;applyFontScale(true);}};
+  if(p)p.onclick=function(){if(fontIdx<FONT_LEVELS.length-1){fontIdx++;applyFontScale(true);}};
+  if(l)l.onclick=function(){fontIdx=1;applyFontScale(true);};
+  applyFontScale(false);
+})();
+"""
+    if ".fontctl" not in tpl:
+        tpl = tpl.replace("</style>", "\n" + font_css + "\n</style>", 1)
+    if 'id="fontMinus"' not in tpl:
+        tpl = tpl.replace('<div class="spacer"></div>', '<div class="spacer"></div>' + font_html, 1)
+    if "FONT_LEVELS" not in tpl:
+        tpl = tpl.replace("</script>", "\n" + font_js + "\n</script>", 1)
+    return tpl
+
+
 def build(db_path: Path, out_path: Path) -> Path:
     data = export_data(db_path)
     tpl = TEMPLATE.read_text(encoding="utf-8")
+    tpl = _apply_ui_fixes(tpl)
     payload = json.dumps(data, ensure_ascii=False, separators=(",", ":"))
     html = tpl.replace("__SAFETY_DATA_JSON__", js_safe(payload))
     out_path.parent.mkdir(parents=True, exist_ok=True)
