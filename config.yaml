@@ -17,10 +17,16 @@ storage:
   export_dir: "data/exports"
 
 fetch:
-  # 单个源单次抓取翻页上限
-  max_pages: 3
+  # 单个源单次抓取翻页上限（覆盖近一年公告/政策，应急部约 6 页）
+  max_pages: 8
   # 每页条目数
   page_size: 25
+  # 数据库留存窗口（天）：按发布日期只纳入近一年，超出停止翻页
+  retention_days: 365
+  # 国标源单次翻页上限（集中发布日单批可达 20+ 页，配合日期窗口提前停止）
+  gb_max_pages: 240
+  # 国标源启用安全生产关键词强过滤（true=只留安全相关，false=全量留存近一年国标）
+  gb_safety_only: true
   # 请求重试次数
   retries: 3
   # 请求超时（秒）
