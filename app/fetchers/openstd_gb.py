@@ -12,7 +12,10 @@ from __future__ import annotations
 
 import random
 import re
+from datetime import date, timedelta
 
+from app.config import settings
+from app.db import get_setting, set_setting
 from app.fetchers.base import BaseFetcher, FetchResult, RawItem, parse_date
 
 _ROW_RE = re.compile(r"<tr[^>]*>(.*?)</tr>", re.S | re.I)
@@ -38,7 +41,22 @@ class OpenstdGbFetcher(BaseFetcher):
         referer = self.cfg.get("referer", "https://openstd.samr.gov.cn/bzgk/gb/")
         headers = {"Referer": referer}
 
-        for page in range(1, self.max_pages + 1):
+        # 近一年留存窗口 + 断点记忆：
+        #   首次运行：从最新一直翻到一年前，补齐历史缺口；
+        #   之后每天：只翻到「上次成功运行日」之前，通常 1~20 页即可完成增量。
+        #   若间隔很久未运行，cutoff 会把起点拉回近一年窗口，不会漏。
+        today = date.today()
+        retention = int(settings.get("fetch.retention_days", 365) or 365)
+        cutoff = (today - timedelta(days=retention)).isoformat()
+        try:
+            last_done = get_setting("gb_backfill_date", "")
+        except Exception:  # noqa: BLE001  数据库尚未初始化时退化为只用 cutoff
+            last_done = ""
+        stop_date = max(cutoff, last_done) if last_done else cutoff
+        max_pages = int(settings.get("fetch.gb_max_pages", 240) or 240)
+        reached_boundary = False
+
+        for page in range(1, max_pages + 1):
             url = self._list_url(page)
             try:
                 html = self.get_html(url, headers=headers)
@@ -49,6 +67,8 @@ class OpenstdGbFetcher(BaseFetcher):
                 break
 
             found = 0
+            page_min_pub = ""
+            page_beyond = False
             for row in _ROW_RE.findall(html):
                 if "showInfo(" not in row:
                     continue
@@ -63,14 +83,30 @@ class OpenstdGbFetcher(BaseFetcher):
                 effect = parse_date(tds[6]) if len(tds) > 6 else None
                 if not std_no or not name:
                     continue
+                if pub:
+                    if not page_min_pub or pub < page_min_pub:
+                        page_min_pub = pub
+                    if pub < stop_date:
+                        page_beyond = True
+                        continue
                 if std_no in seen:
                     continue
                 seen.add(std_no)
                 found += 1
                 items.append(self._build_item(std_no, name, status, pub, effect, guid_m.group(1)))
 
-            if found == 0:
+            if found == 0 and not page_beyond:
                 break
+            # 本页已触及留存窗口/上次断点：区间已完整抓完，记录本次运行日作为下次增量起点
+            if page_beyond:
+                reached_boundary = True
+                break
+
+        if reached_boundary:
+            try:
+                set_setting("gb_backfill_date", today.isoformat())
+            except Exception:  # noqa: BLE001
+                pass
 
         status = "ok" if not errors else "partial"
         return FetchResult(items=items, status=status, message="; ".join(errors))
