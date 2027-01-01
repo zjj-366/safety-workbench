@@ -7,7 +7,7 @@ from fastapi import FastAPI, HTTPException
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import FileResponse, HTMLResponse, JSONResponse
 
-from app.api import documents, exports, ledger, sources, static_site, stats, topics, trends
+from app.api import documents, exports, ledger, lookup, sources, static_site, stats, topics, trends
 from app.config import settings
 from app.db import init_db
 
@@ -38,6 +38,7 @@ def create_app() -> FastAPI:
     app.include_router(sources.router)
     app.include_router(exports.router)
     app.include_router(static_site.router)
+    app.include_router(lookup.router)
 
     # ---------- 访问令牌（可选）----------
     token = settings.get("app.access_token", "")
