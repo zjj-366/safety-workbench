@@ -71,10 +71,17 @@ def overview():
             continue
     top_themes = sorted(theme_counter.items(), key=lambda x: -x[1])[:8]
 
+    date_range = query_one(
+        "SELECT MIN(substr(pub_date,1,10)) d_from, MAX(substr(pub_date,1,10)) d_to "
+        "FROM documents WHERE pub_date IS NOT NULL AND pub_date != ''")
     return {
         "documents": {
             "total": total, "today_new": today_new, "week_new": week_new,
             "high_risk": high_risk, "drafts": drafts, "favorites": favorites,
+            "date_from": date_range["d_from"] or "",
+            "date_to": date_range["d_to"] or "",
+            "window_from": (date.today() - timedelta(days=365)).isoformat(),
+            "window_days": 365,
         },
         "ledger": {"total": ledger_total, "pending_assess": pending_assess, "overdue": overdue},
         "by_type": by_type,
