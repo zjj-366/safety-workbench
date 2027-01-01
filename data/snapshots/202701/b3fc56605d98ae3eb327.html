@@ -1,0 +1,236 @@
+<!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
+<html xmlns="http://www.w3.org/1999/xhtml">
+<head><meta http-equiv="Content-Type" content="text/html; charset=UTF-8"/>
+<meta http-equiv="Content-Type" content="text/html; charset=UTF-8"/>
+<title> 全国人民代表大会常务委员会关于修改《中华人民共和国突发事件应对法》等十五部法律的决定_中国人大网</title>
+<meta name="keywords" content=""/>
+<link type="text/css" href="../../../images/common_content.css" rel="stylesheet" />
+<link type="text/css" href="../../../images/secondlevel.css" rel="stylesheet" />
+<script src="../../../images/jquery.min.js" type="text/javascript" charset="utf-8"></script>
+<!-- 引入video.js相关文件 -->
+        <link href="/npcVideo/video.js/video-js.min.css" rel="stylesheet">
+        <script src="/npcVideo/video.js/ie8/videojs-ie8.min.js" type="text/javascript"></script>
+        <script src="/npcVideo/video.js/video.min.js" type="text/javascript"></script>
+        <script src="/npcVideo/video.js/lang/zh-CN.js" type="text/javascript"></script>
+
+        <!-- 引入audio.js相关文件 -->
+        <script src="/npcVideo/audio.js/audio.min.js" type="text/javascript"></script>
+        <script src="/npcVideo/audio.js/audioplayer.min.js" type="text/javascript"></script>
+
+        <!-- 增加一个样式，用于初始隐藏WCM生成的播放代码，可加到网站主样式表 -->
+        <style type="text/css">
+            .video_hide {
+                display: none;
+            }
+            .audio_hide {
+                display: none;
+            }
+             .video-js {background:none!important;width: 100%!important;}
+        </style>
+
+        <script type="text/javascript">
+            //判断是否是移动设备
+            var isMobile = {
+                Android: function() {
+                    return navigator.userAgent.match(/Android/i) ? true : false;
+                },
+                BlackBerry: function() {
+                    return navigator.userAgent.match(/BlackBerry/i) ? true : false;
+                },
+                iOS: function() {
+                    return navigator.userAgent.match(/iPhone|iPad|iPod/i) ? true : false;
+                },
+                Windows: function() {
+                    return navigator.userAgent.match(/IEMobile/i) ? true : false;
+                },
+                any: function() {
+                    return (isMobile.Android() || isMobile.BlackBerry() || isMobile.iOS() || isMobile.Windows());
+                }
+            };
+
+            $(document).ready(function() {
+                //设置flash播放器的地址，如果浏览器不支持html5，会用这个flash播放器播放
+                videojs.options.flash.swf = "video.js/video-js.swf";
+
+                //遍历WCM生成的视频播放代码
+                $("embed[mediatype=video]").each(function(index, el) {
+                    //从原始标签中获取播放属性（高宽、自动播放、循环播放、显示控制条等）
+                    //loop属性通过HTML属性获取，用jquery获取有误
+                    var loop = $(this)[0].getAttribute('loop') == 1;
+                    var autoplay = $(this).attr('autostart') == 1;
+                    var controls = $(this).attr('menu') == 1;
+                    var options = {
+                        "controls": controls,
+                        "autoplay": autoplay,
+                        "loop": loop,
+                        "width": $(this).attr('width'),
+                        "height": $(this).attr('height'),
+                        "language": "zh-CN"
+                    };
+                    //生成video标签
+                    var video = $('<video>').addClass('video-js vjs-default-skin vjs-big-play-centered')
+                        .attr('id', 'videojs_' + index)
+                        .append($('<source>').attr({
+                            'type': 'video/mp4',
+                            'src': $(this).attr('src')
+                        }));
+                    //将原播放标签替换
+                    $(this).replaceWith(video);
+                    //初始化播放代码
+                    var myPlayer = videojs("videojs_" + index, options);
+                });
+
+                //遍历WCM生成的音频播放代码
+                $("embed[mediatype=audio]").each(function(index, el) {
+                    //从原始标签中获取播放属性（自动播放、循环播放）
+                    //loop属性通过HTML属性获取，用jquery获取有误
+                    var loop = $(this)[0].getAttribute('loop') == 1;
+                    var autoplay = $(this).attr('autostart') == 1;
+                    //生成audio标签
+                    var audio = $('<audio>')
+                        .attr('controls', 'controls')
+                        .attr('preload', 'auto')
+                        .attr('src', $(this).attr('src'));
+                    if (loop) audio.attr('loop', 'loop');
+                    if (autoplay) audio.attr('autoplay', 'autoplay');
+                    //将原播放标签替换
+                    $(this).replaceWith(audio);
+                    
+                });
+                //根据不同的设备（PC/移动）调用不同的显示方式
+                if (!isMobile.any()) {
+                    //$('<script>').attr('src', 'audio.js/audio.min.js').appendTo('body');
+                    var as = audiojs.createAll();
+                } else {
+                    //$('<script>').attr('src', 'audio.js/audioplayer.min.js').appendTo('body');
+                    $('<link>').attr('href', 'audio.js/audioplayer.css').attr('rel', 'stylesheet').appendTo('body');
+                    $('audio').audioPlayer();
+                }
+            });
+        </script>
+</head>
+<body>
+<a name="top1" id="top1"></a> 
+
+<div class="wrap01"><iframe id="headIfr" src="../../../c191/c12481/c12451/" width="100%" height="209" frameborder="0" scrolling="no" marginheight="0"></iframe></div>
+
+<div class="wrapper">
+<div class="content">
+<div class="article-crumbs">当前位置：<a href="../../../" title="首页" class="CurrChnlCls">首页</a></div>
+
+<div class="fl w680">
+<div class="tit"><h2></h2>
+<h1>全国人民代表大会常务委员会关于修改<div>《中华人民共和国突发事件应对法》</div><div>等十五部法律的决定</div></h1>
+<h3>（2026年11月6日第十四届全国人民代表大会常务委员会第二十五次会议通过）</h3>
+<p></p>
+<p></p>
+</div>
+
+<div class="fontsize"> 来源： 中国人大网&nbsp;&nbsp;浏览字号： <a href="#" onclick="Zoom.style.fontSize='24px';">大</a> <a href="#" onclick="Zoom.style.fontSize='16px';">中</a> <a href="#" onclick="Zoom.style.fontSize='12px';">小</a>
+<span class="fr" id="zzrq"></span>  
+  </div>
+<script type="text/javascript">
+    $(function(){
+        var fbrq = "2026年11月06日 17:55"
+        if($('#zzrq').html() == ''){
+            $('#zzrq').html(fbrq);
+        }
+    })
+</script>
+<div id="Zoom">
+<div class=TRS_Editor><div>　　第十四届全国人民代表大会常务委员会第二十五次会议决定：</div>
+<div>　　<font face="黑体">一、对《中华人民共和国突发事件应对法》作出修改</font></div>
+<div>　　将第二十九条中的“县级以上人民政府有关部门”修改为“省级以上人民政府有关部门”。</div>
+<div>　　<font face="黑体">二、对《中华人民共和国安全生产法》作出修改</font></div>
+<div>　　将第八条第一款修改为：“国务院和县级以上地方各级人民政府应当将安全生产工作纳入国民经济和社会发展规划。”</div>
+<div>　　<font face="黑体">三、对《中华人民共和国海岛保护法》作出修改</font></div>
+<div>　　（一）将第十一条修改为：“沿海设区的市级人民政府有关部门可以根据实际需要组织编制海岛保护专项规划。</div>
+<div>　　“编制前款规定的海岛保护专项规划，应当征求上一级人民政府海洋主管部门的意见。”</div>
+<div>　　（二）将第十三条修改为：“修改海岛保护规划，应当依照本法第九条、第十条规定的审批程序报经批准。”</div>
+<div>　　（三）将第四十六条中的“《中华人民共和国海洋环境保护法》”修改为“《中华人民共和国生态环境法典》”。</div>
+<div>　　<font face="黑体">四、对《中华人民共和国职业病防治法》作出修改</font></div>
+<div>　　将第十条第一款修改为：“国务院和省、自治区、直辖市人民政府应当制定职业健康保护规划并组织实施。”</div>
+<div>　　<font face="黑体">五、对《中华人民共和国基本医疗卫生与健康促进法》作出修改</font></div>
+<div>　　（一）将第二十三条第一款修改为：“国家加强职业健康保护。县级以上人民政府应当建立健全职业健康工作机制，加强职业健康监督管理，提高职业病综合防治能力和水平。”</div>
+<div>　　（二）将第三十七条第一款修改为：“县级以上人民政府应当科学配置医疗卫生资源，举办医疗卫生机构，为公民获得基本医疗卫生服务提供保障。”</div>
+<div>　　（三）将第四十条第一款修改为：“政府举办的医疗卫生机构应当坚持公益性质，所有收支均纳入预算管理，合理规划设置并控制规模。”</div>
+<div>　　<font face="黑体">六、对《中华人民共和国野生动物保护法》作出修改</font></div>
+<div>　　（一）将第五条第一款修改为：“国家保护野生动物及其栖息地。县级以上人民政府应当将野生动物及其栖息地保护纳入相关规划，并将野生动物保护经费纳入预算。”</div>
+<div>　　（二）将第六十三条中的“《中华人民共和国环境保护法》”修改为“《中华人民共和国生态环境法典》”。</div>
+<div>　　<font face="黑体">七、对《中华人民共和国森林法》作出修改</font></div>
+<div>　　（一）将第二十五条修改为：“省级以上人民政府林业主管部门应当根据森林资源保护发展目标，编制林业发展规划。设区的市、县级人民政府林业主管部门可以根据实际需要编制林业发展规划。下级林业发展规划依据上级林业发展规划编制。”</div>
+<div>　　（二）将第七十四条第三款中的“《中华人民共和国土壤污染防治法》”修改为“《中华人民共和国生态环境法典》”。</div>
+<div>　　<font face="黑体">八、对《中华人民共和国草原法》作出修改</font></div>
+<div>　　将第十七条第二款修改为：“县级以上地方人民政府草原行政主管部门可以根据实际需要，会同同级有关部门依据上一级草原保护、建设、利用规划编制本行政区域的草原保护、建设、利用规划，报本级人民政府批准后实施。”</div>
+<div>　　<font face="黑体">九、对《中华人民共和国湿地保护法》作出修改</font></div>
+<div>　　（一）将第二条第三款中的“《中华人民共和国水法》、《中华人民共和国防洪法》、《中华人民共和国水污染防治法》、《中华人民共和国海洋环境保护法》”修改为“《中华人民共和国生态环境法典》、《中华人民共和国水法》、《中华人民共和国防洪法》”。</div>
+<div>　　（二）将第十五条第二款修改为：“县级以上地方人民政府林业草原主管部门可以根据实际需要，会同有关部门依据本级国土空间规划和上一级湿地保护规划编制本行政区域内的湿地保护规划，报本级人民政府批准后组织实施。”</div>
+<div>　　（三）删去第三十四条第一款。</div>
+<div>　　（四）删去第三十五条第一款。</div>
+<div>　　<font face="黑体">十、对《中华人民共和国防沙治沙法》作出修改</font></div>
+<div>　　（一）将第十一条第二款、第三款合并，作为第二款，修改为：“县级以上地方人民政府可以根据实际需要，组织编制本行政区域的防沙治沙规划，报上一级人民政府或者其指定的部门批准后实施。”</div>
+<div>　　（二）将第四十六条中的“《中华人民共和国森林法》《中华人民共和国草原法》《中华人民共和国水土保持法》《中华人民共和国土地管理法》《中华人民共和国环境保护法》”修改为“《中华人民共和国生态环境法典》、《中华人民共和国森林法》、《中华人民共和国草原法》、《中华人民共和国水土保持法》、《中华人民共和国土地管理法》”。</div>
+<div>　　<font face="黑体">十一、对《中华人民共和国水土保持法》作出修改</font></div>
+<div>　　将第十四条第一款修改为：“县级以上人民政府水行政主管部门可以根据实际需要，会同同级人民政府有关部门编制水土保持规划，报本级人民政府或者其授权的部门批准后，由水行政主管部门组织实施。”</div>
+<div>　　<font face="黑体">十二、对《中华人民共和国黑土地保护法》作出修改</font></div>
+<div>　　将第十条第三款分为两款，作为第三款、第四款，修改为：“省级人民政府农业农村主管部门会同有关部门编制黑土地保护规划；设区的市、县级人民政府农业农村主管部门可以根据实际需要，会同有关部门编制黑土地保护规划。编制黑土地保护规划应当以调查和监测为基础、体现整体集中连片治理，与国土空间规划相衔接，明确黑土地保护范围、目标任务、技术模式、保障措施等，遏制黑土地退化趋势，提升黑土地质量，改善黑土地生态环境。</div>
+<div>　　“县级人民政府应当将黑土地落实到具体地块，并向社会公布。”</div>
+<div>　　<font face="黑体">十三、对《中华人民共和国动物防疫法》作出修改</font></div>
+<div>　　将第八条第一款修改为：“县级以上人民政府对动物防疫工作实行统一领导，采取有效措施稳定基层机构队伍，加强动物防疫队伍建设，建立健全动物防疫体系，根据需要制定并组织实施动物疫病防治规划。”</div>
+<div>　　<font face="黑体">十四、对《中华人民共和国环境保护税法》作出修改</font></div>
+<div>　　将第二十三条中的“《中华人民共和国税收征收管理法》、《中华人民共和国环境保护法》”修改为“《中华人民共和国生态环境法典》、《中华人民共和国税收征收管理法》”。</div>
+<div>　　<font face="黑体">十五、对《中华人民共和国航道法》作出修改</font></div>
+<div>　　将第四十四条中的“《中华人民共和国环境保护法》”修改为“《中华人民共和国生态环境法典》”。</div>
+<div>　　本决定自公布之日起施行。</div>
+<div>　　《中华人民共和国突发事件应对法》、《中华人民共和国安全生产法》、《中华人民共和国海岛保护法》、《中华人民共和国职业病防治法》、《中华人民共和国基本医疗卫生与健康促进法》、《中华人民共和国野生动物保护法》、《中华人民共和国森林法》、《中华人民共和国草原法》、《中华人民共和国湿地保护法》、《中华人民共和国防沙治沙法》、《中华人民共和国水土保持法》、《中华人民共和国黑土地保护法》、《中华人民共和国动物防疫法》、《中华人民共和国环境保护税法》、《中华人民共和国航道法》根据本决定作相应修改，重新公布。</div></div>
+</div>
+
+<div class="editor">编       辑： 刘冬</div>
+<div class="editor">责       编： 于浩</div>
+
+<div class="share"><a class="fl back" href="../../../"><< 返回首页</a> 
+
+<div class="bdsharebuttonbox" style="width:280px;float:left;">
+<!--<a href="#" class="bds_more" data-cmd="more"></a>-->
+<a href="#" class="bds_qzone" data-cmd="qzone" title="分享到QQ空间"></a>
+<a href="#" class="bds_tsina" data-cmd="tsina" title="分享到新浪微博"></a>
+
+
+<a href="#" class="bds_weixin" data-cmd="weixin" title="分享到微信"></a>
+
+</div>
+
+<script type="text/javascript">
+<!--
+window._bd_share_config={"common":{"bdSnsKey":{},"bdText":"","bdMini":"2","bdMiniList":false,"bdPic":"","bdStyle":"0","bdSize":"24"},"share":{},"image":{"viewList":["qzone","tsina","weixin"],"viewText":"分享到：","viewSize":"16"}};with(document)0[(getElementsByTagName('head')[0]||body).appendChild(createElement('script')).src='http://bdimg.share.baidu.com/static/api/js/share.js?v=86835285.js?cdnversion='+~(-new Date()/36e5)];
+-->
+</script>
+
+ <span style="display:none;"><a class="fr download" href="http://npc.unisk.cn/download.html" target="_blank"> </a></span></div>
+
+<div class="about-article">
+
+<h4>相关文章</h4>
+<ul>
+
+</ul>
+
+</div>
+<script>
+var aboutArticle=document.getElementsByClassName("about-article")[0]; 
+var aboutLi=aboutArticle.getElementsByTagName("li").length;
+if(aboutLi==''){
+	aboutArticle.getElementsByTagName("h4")[0].style.display='none'
+}
+</script>
+
+<div class="printbox"><a href="javascript:window.print()"><img src="../../../images/button_print1.gif" />  </a> <a href="javascript:window.close()"><img src="../../../images/button_close1.gif" />  </a> <a href="#top1"><img src="../../../images/button_back1.gif" border="0" /></a></div>
+</div>
+
+<div class="fr s_rw"><iframe id="rightty3" src="../../../c191/c12481/c22235/" width="272" height="900" scrolling="no" marginheight="0" frameborder="0"></iframe></div>
+</div>
+</div>
+
+<div class="wrap02"><iframe id="headIfr" src="/npc/c191/c12481/c12453/index.shtml" width="100%" height="110" frameborder="0" scrolling="no" marginheight="0"></iframe></div>
+<div style="width:-100px; height:-100px; display:none;"><a href="/ics/cpf/hlink123938"></a></div></body>
+</html>
