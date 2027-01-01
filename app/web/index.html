@@ -201,6 +201,8 @@ td .mini{display:flex;flex-direction:column;gap:2px}
 
 /* ---------- 杂项 ---------- */
 .empty{text-align:center;color:var(--muted);padding:40px 10px}
+.rangenote{display:flex;gap:6px;align-items:center;flex-wrap:wrap;background:#FFF9E8;border:1px solid #F5E2A8;color:#8A6100;border-radius:10px;padding:8px 12px;margin-bottom:12px;font-size:12.5px;line-height:1.5}
+.rangenote b{color:#6B4A00}
 .pager{display:flex;justify-content:center;gap:10px;align-items:center;margin-top:16px;flex-wrap:wrap}
 .toast{position:fixed;left:50%;bottom:30px;transform:translateX(-50%) translateY(20px);background:#1f2733;color:#fff;
   padding:10px 18px;border-radius:10px;font-size:13px;z-index:90;opacity:0;transition:.25s;pointer-events:none;max-width:90vw}
@@ -469,6 +471,13 @@ async function renderDocs(){
   const sortOpts=[["pub_date","发布日期"],["risk","风险优先"],["fetched_at","抓取时间"]].map(([v,t])=>`<option value="${v}" ${docState.sort===v?"selected":""}>${t}</option>`).join("");
 
   box.innerHTML=`${seg}
+  <div class="quicklookup" style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;background:linear-gradient(90deg,#EAF1FF,#f7f9fc);border:1px solid #d7e3fb;border-radius:12px;padding:10px 12px;margin-bottom:12px">
+    <span style="font-weight:800;color:#2563EB;font-size:13px;white-space:nowrap">🎯 标准号速查</span>
+    <input id="lookupNo" placeholder="输入标准号，如 AQ 2083-2025 / GB 46995-2025" style="flex:1;min-width:200px;padding:8px 11px;border:1px solid var(--line);border-radius:9px;background:#fff">
+    <button class="btn sm primary" id="lookupBtn">联网查询并收录</button>
+    <span id="lookupMsg" style="font-size:12px;color:var(--muted)"></span>
+  </div>
+  <div class="rangenote" id="rangeNote">📅 每日抓取窗口：<b id="rangeWin">近 365 天</b> · 库内收录：<b id="rangeFrom">—</b> ～ <b id="rangeTo">—</b>（含按号补录的老标准）· 未收录的请用上方「标准号速查」联网查询并收录</div>
   <div class="toolbar fade">
     <div class="search"><span class="si">🔍</span>
       <input id="docSearch" placeholder="全文检索：标题 / 文号 / 正文关键词…" value="${esc(docState.q)}"></div>
@@ -491,7 +500,39 @@ async function renderDocs(){
   $("#fRisk").onchange=e=>{docState.risk=e.target.value;docState.page=1;fetchDocs();};
   $("#fSrc").onchange=e=>{docState.source=e.target.value;docState.page=1;fetchDocs();};
   $("#docReset").onclick=()=>{Object.assign(docState,{q:"",doc_type:"",status:"",risk:"",theme:"",source:"",page:1});renderDocs();};
+  const lkBtn=$("#lookupBtn"),lkNo=$("#lookupNo");
+  if(lkBtn&&lkNo){
+    const run=async()=>{
+      const no=lkNo.value.trim(); if(!no){toast("请输入标准号");return;}
+      lkBtn.disabled=true; $("#lookupMsg").textContent="正在查询官方平台…";
+      try{
+        const r=await api("/api/lookup?no="+enc(no)+"&save=1");
+        if(r.count>0){
+          $("#lookupMsg").innerHTML=`<b style="color:var(--ok)">✓ 已收录 ${r.results[0].doc_no} ${esc(r.results[0].name||"")}</b>`;
+          toast("已收录："+r.results[0].doc_no);
+          docState.q=""; docState.page=1; fetchDocs();
+        }else{
+          $("#lookupMsg").innerHTML=`<span style="color:var(--warn)">未查到，请核对标准号（如 AQ 2083-2025）</span>`;
+        }
+      }catch(e){ $("#lookupMsg").textContent="查询失败："+e.message; }
+      finally{ lkBtn.disabled=false; }
+    };
+    lkBtn.onclick=run;
+    lkNo.onkeydown=e=>{if(e.key==="Enter")run();};
+  }
+  loadRange();
   fetchDocs();
+}
+function loadRange(){
+  if(window.__range)return;
+  api("/api/stats/overview").then(d=>{
+    const x=(d&&d.documents)||{};
+    window.__range={window_from:x.window_from||"—",date_from:x.date_from||"—",date_to:x.date_to||"—"};
+    const d0=new Date(), td=d0.getFullYear()+"-"+String(d0.getMonth()+1).padStart(2,"0")+"-"+String(d0.getDate()).padStart(2,"0");
+    if($("#rangeWin"))$("#rangeWin").textContent=window.__range.window_from+" ～ "+td;
+    if($("#rangeFrom"))$("#rangeFrom").textContent=window.__range.date_from;
+    if($("#rangeTo"))$("#rangeTo").textContent=window.__range.date_to;
+  }).catch(()=>{});
 }
 async function fetchDocs(){
   const box=$("#docList"); if(!box)return; box.innerHTML=`<div class="loading">加载中…</div>`;
@@ -513,7 +554,7 @@ async function fetchDocs(){
   let data; try{data=await api(url);}catch(e){box.innerHTML=`<div class="empty">加载失败：${esc(e.message)}</div>`;return;}
   if(tok!==loadToken)return;
   const items=data.items||[];
-  if(!items.length){box.innerHTML=`<div class="empty">没有匹配的文档。试试调整关键词或筛选条件。</div>`;return;}
+  if(!items.length){const rg=window.__range||{window_from:"—",date_from:"—",date_to:"—"};box.innerHTML=`<div class="empty">没有匹配的文档。试试调整关键词或筛选条件。<br><br><span style="color:#8A6100">📅 每日自动抓取近 365 天新增（${esc(rg.window_from)} 起），库内另含按号补录的老标准；未收录的标准请用上方「标准号速查」联网查询并收录。</span></div>`;return;}
   box.innerHTML=items.map(it=>docCard(it)).join("")+pagerHtml(data);
   bindPager(data);
 }
