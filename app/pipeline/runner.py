@@ -12,6 +12,7 @@ from app.db import (execute, get_setting, index_document, query, query_one,
 from app.fetchers import build_fetcher
 from app.fetchers.base import RawItem
 from app.fetchers.hbba_std import passes_whitelist as hbba_whitelist
+from app.fetchers.openstd_gb import is_safety_related as gb_safety_related
 from app.pipeline import relevance as rel
 from app.pipeline.classify import classify
 from app.pipeline.dedup import compute_uid, content_hash, diff_fields
@@ -148,6 +149,14 @@ def fetch_source(source: dict, do_detail: bool = True) -> dict:
 
                 # 源级白名单（行业标准平台量大，先做前缀/机构白名单）
                 if source["key"] == "hbba_std" and not hbba_whitelist(item):
+                    stats["filtered"] += 1
+                    continue
+
+                # 国标全量库近一年约 5500 条，启用安全生产关键词强过滤避免无关标准淹没工作台
+                if (source["key"] == "openstd_gb"
+                        and settings.get("fetch.gb_safety_only", True)
+                        and not gb_safety_related(doc.get("title") or "",
+                                                  doc.get("ics"), doc.get("doc_no"))):
                     stats["filtered"] += 1
                     continue
 
