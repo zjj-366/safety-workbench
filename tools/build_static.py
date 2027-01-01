@@ -15,7 +15,7 @@ import json
 import re
 import sqlite3
 import sys
-from datetime import datetime, timedelta, timezone
+from datetime import date, datetime, timedelta, timezone
 from pathlib import Path
 
 # GitHub Actions 等 CI 服务器通常用 UTC；统一按北京时间(UTC+8)生成快照时间，
@@ -100,10 +100,15 @@ def export_data(db_path: Path) -> dict:
         }
         docs.append(doc)
 
+    dates = sorted({d["pub_date"][:10] for d in docs if (d.get("pub_date") or "")[:10]})
     return {
         "app": "安全生产法律法规标准工作台",
         "generated_at": _now_cn().strftime("%Y-%m-%d %H:%M"),
         "doc_count": len(docs),
+        "date_from": dates[0] if dates else "",
+        "date_to": dates[-1] if dates else "",
+        "window_from": (date.today() - timedelta(days=365)).isoformat(),
+        "window_days": 365,
         "sources": [
             {"key": s["key"], "name": s["name"], "channel": s.get("channel", ""),
              "region": s.get("region", ""), "desc": SOURCE_DESC.get(s["key"], "")}
